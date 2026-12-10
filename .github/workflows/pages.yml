@@ -19,9 +19,7 @@ concurrency:
 
 jobs:
   build:
-    # macOS: the native tool must use libc++ like the WebAssembly build. The engine draws with
-    # std:: distributions, whose results differ between libc++ and GCC's libstdc++.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: mymindstorm/setup-emsdk@v14
@@ -29,9 +27,14 @@ jobs:
           version: latest  # built locally with 7.0.4
       - name: Build WebAssembly
         run: cpp/wasm/build.sh
-      - name: Build native
+      # The native tool must use libc++ like the WebAssembly build: the engine draws with
+      # std:: distributions, whose results differ between libc++ and GCC's libstdc++.
+      - name: Build native with clang and libc++
         run: |
-          cmake -S cpp -B build -DBGPGEN_NATIVE=OFF -DBGPGEN_TESTS=OFF
+          sudo apt-get update -q && sudo apt-get install -y -q libc++-dev libc++abi-dev
+          cmake -S cpp -B build -DBGPGEN_NATIVE=OFF -DBGPGEN_TESTS=OFF \
+            -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-stdlib=libc++" \
+            -DCMAKE_EXE_LINKER_FLAGS="-stdlib=libc++"
           cmake --build build -j 4 --target bgpgen
       - uses: actions/setup-node@v4
         with:
