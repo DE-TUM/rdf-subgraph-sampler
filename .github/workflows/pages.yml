@@ -19,7 +19,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # macOS: the native tool must use libc++ like the WebAssembly build. The engine draws with
+    # std:: distributions, whose results differ between libc++ and GCC's libstdc++.
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: mymindstorm/setup-emsdk@v14
