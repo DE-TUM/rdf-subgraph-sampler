@@ -9,3 +9,6 @@ __pycache__/
 # macOS
 .DS_Store
 .pytest_cache/
+
+# WebAssembly build of the demo page (cpp/wasm/build.sh; built in CI)
+docs/wasm/

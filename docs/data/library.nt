@@ -1,0 +1,417 @@
+<http://example.org/library#member12> <http://example.org/library#name> "Hugo Novak" .
+<http://example.org/library#publisher5> <http://example.org/library#name> "Novak Press 5" .
+<http://example.org/library#loan1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book22> <http://example.org/library#title> "The Letters Island" .
+<http://example.org/library#loan3> <http://example.org/library#borrower> <http://example.org/library#member6> .
+<http://example.org/library#publisher4> <http://example.org/library#name> "Weber Press 4" .
+<http://example.org/library#publisher3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Publisher> .
+<http://example.org/library#loan17> <http://example.org/library#borrower> <http://example.org/library#member2> .
+<http://example.org/library#book22> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#loan20> <http://example.org/library#dueDate> "2026-12-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book6> <http://example.org/library#writtenBy> <http://example.org/library#author12> .
+<http://example.org/library#book2> <http://example.org/library#writtenBy> <http://example.org/library#author7> .
+<http://example.org/library#book7> <http://example.org/library#publishedBy> <http://example.org/library#publisher2> .
+<http://example.org/library#book4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book10> <http://example.org/library#pages> "172"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#member10> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan2> <http://example.org/library#loanedBook> <http://example.org/library#book7> .
+<http://example.org/library#book25> <http://example.org/library#publishedBy> <http://example.org/library#publisher3> .
+<http://example.org/library#author10> <http://example.org/library#birthYear> "1981"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#member8> <http://example.org/library#name> "Jonas Novak" .
+<http://example.org/library#book28> <http://example.org/library#isbn> "9792406453599" .
+<http://example.org/library#loan12> <http://example.org/library#loanedBook> <http://example.org/library#book25> .
+<http://example.org/library#book19> <http://example.org/library#title> "The Garden Winter" .
+<http://example.org/library#book23> <http://example.org/library#title> "The Silent Glass" .
+<http://example.org/library#loan16> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book13> <http://example.org/library#pages> "331"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#member1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#member7> <http://example.org/library#email> "clara.berg@mail.org" .
+<http://example.org/library#loan21> <http://example.org/library#borrower> <http://example.org/library#member13> .
+<http://example.org/library#loan2> <http://example.org/library#borrower> <http://example.org/library#member7> .
+<http://example.org/library#book27> <http://example.org/library#isbn> "9780740223519" .
+<http://example.org/library#book20> <http://example.org/library#publishedBy> <http://example.org/library#publisher2> .
+<http://example.org/library#loan16> <http://example.org/library#loanedBook> <http://example.org/library#book23> .
+<http://example.org/library#loan20> <http://example.org/library#borrower> <http://example.org/library#member5> .
+<http://example.org/library#member6> <http://example.org/library#memberId> "M1006" .
+<http://example.org/library#author11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#member13> <http://example.org/library#email> "mia.haas@mail.org" .
+<http://example.org/library#loan24> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book11> <http://example.org/library#publishedBy> <http://example.org/library#publisher1> .
+<http://example.org/library#loan17> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#author4> <http://example.org/library#name> "Ben Ortiz" .
+<http://example.org/library#book2> <http://example.org/library#writtenBy> <http://example.org/library#author1> .
+<http://example.org/library#book12> <http://example.org/library#writtenBy> <http://example.org/library#author3> .
+<http://example.org/library#loan10> <http://example.org/library#loanedBook> <http://example.org/library#book9> .
+<http://example.org/library#author1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#loan11> <http://example.org/library#loanedBook> <http://example.org/library#book25> .
+<http://example.org/library#loan22> <http://example.org/library#dueDate> "2026-12-08"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book30> <http://example.org/library#writtenBy> <http://example.org/library#author12> .
+<http://example.org/library#book6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan1> <http://example.org/library#borrower> <http://example.org/library#member9> .
+<http://example.org/library#book16> <http://example.org/library#title> "The Machine Island" .
+<http://example.org/library#member5> <http://example.org/library#memberId> "M1005" .
+<http://example.org/library#book29> <http://example.org/library#publishedBy> <http://example.org/library#publisher4> .
+<http://example.org/library#member9> <http://example.org/library#name> "Eva Silva" .
+<http://example.org/library#loan1> <http://example.org/library#loanedBook> <http://example.org/library#book13> .
+<http://example.org/library#loan10> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book10> <http://example.org/library#title> "The Paper Letters" .
+<http://example.org/library#book20> <http://example.org/library#writtenBy> <http://example.org/library#author2> .
+<http://example.org/library#loan19> <http://example.org/library#dueDate> "2026-12-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan12> <http://example.org/library#borrower> <http://example.org/library#member5> .
+<http://example.org/library#member15> <http://example.org/library#memberId> "M1015" .
+<http://example.org/library#loan10> <http://example.org/library#loanDate> "2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book23> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#loan25> <http://example.org/library#dueDate> "2026-12-09"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan12> <http://example.org/library#dueDate> "2026-12-05"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book27> <http://example.org/library#publishedBy> <http://example.org/library#publisher5> .
+<http://example.org/library#member9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#book17> <http://example.org/library#writtenBy> <http://example.org/library#author13> .
+<http://example.org/library#member11> <http://example.org/library#memberId> "M1011" .
+<http://example.org/library#book16> <http://example.org/library#writtenBy> <http://example.org/library#author9> .
+<http://example.org/library#book5> <http://example.org/library#publishedBy> <http://example.org/library#publisher4> .
+<http://example.org/library#loan23> <http://example.org/library#loanDate> "2026-11-04"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#member15> <http://example.org/library#email> "felix.meyer@mail.org" .
+<http://example.org/library#loan8> <http://example.org/library#loanedBook> <http://example.org/library#book4> .
+<http://example.org/library#author7> <http://example.org/library#name> "Eva Klein" .
+<http://example.org/library#member1> <http://example.org/library#email> "sami.berg@mail.org" .
+<http://example.org/library#book7> <http://example.org/library#title> "The Winter Glass" .
+<http://example.org/library#loan6> <http://example.org/library#dueDate> "2026-12-17"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan22> <http://example.org/library#loanedBook> <http://example.org/library#book28> .
+<http://example.org/library#book26> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan17> <http://example.org/library#dueDate> "2026-12-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book18> <http://example.org/library#writtenBy> <http://example.org/library#author12> .
+<http://example.org/library#loan7> <http://example.org/library#borrower> <http://example.org/library#member10> .
+<http://example.org/library#book18> <http://example.org/library#writtenBy> <http://example.org/library#author6> .
+<http://example.org/library#book29> <http://example.org/library#writtenBy> <http://example.org/library#author9> .
+<http://example.org/library#member12> <http://example.org/library#email> "hugo.novak@mail.org" .
+<http://example.org/library#book17> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#author1> <http://example.org/library#name> "David Silva" .
+<http://example.org/library#loan9> <http://example.org/library#dueDate> "2026-12-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan14> <http://example.org/library#dueDate> "2026-12-18"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan13> <http://example.org/library#loanDate> "2026-11-09"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#publisher6> <http://example.org/library#name> "Lund Press 6" .
+<http://example.org/library#author12> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book1> <http://example.org/library#writtenBy> <http://example.org/library#author12> .
+<http://example.org/library#book13> <http://example.org/library#writtenBy> <http://example.org/library#author15> .
+<http://example.org/library#book30> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#author6> <http://example.org/library#name> "Ben Berg" .
+<http://example.org/library#loan20> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#loan16> <http://example.org/library#borrower> <http://example.org/library#member8> .
+<http://example.org/library#book2> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#loan1> <http://example.org/library#dueDate> "2026-12-11"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#publisher1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Publisher> .
+<http://example.org/library#loan25> <http://example.org/library#loanedBook> <http://example.org/library#book14> .
+<http://example.org/library#book4> <http://example.org/library#writtenBy> <http://example.org/library#author3> .
+<http://example.org/library#loan19> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book21> <http://example.org/library#writtenBy> <http://example.org/library#author11> .
+<http://example.org/library#book14> <http://example.org/library#writtenBy> <http://example.org/library#author9> .
+<http://example.org/library#author6> <http://example.org/library#birthYear> "1999"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#author15> <http://example.org/library#birthYear> "1957"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book11> <http://example.org/library#isbn> "9788370671173" .
+<http://example.org/library#publisher5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Publisher> .
+<http://example.org/library#member1> <http://example.org/library#name> "Sami Berg" .
+<http://example.org/library#loan19> <http://example.org/library#loanDate> "2026-11-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member7> <http://example.org/library#name> "Clara Berg" .
+<http://example.org/library#author8> <http://example.org/library#name> "David Ortiz" .
+<http://example.org/library#author9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#member14> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan24> <http://example.org/library#borrower> <http://example.org/library#member8> .
+<http://example.org/library#member12> <http://example.org/library#memberId> "M1012" .
+<http://example.org/library#author11> <http://example.org/library#birthYear> "1916"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan3> <http://example.org/library#loanedBook> <http://example.org/library#book3> .
+<http://example.org/library#loan5> <http://example.org/library#dueDate> "2026-12-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book17> <http://example.org/library#pages> "292"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book4> <http://example.org/library#isbn> "9781234510745" .
+<http://example.org/library#loan11> <http://example.org/library#dueDate> "2026-12-06"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan12> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book3> <http://example.org/library#isbn> "9799812263087" .
+<http://example.org/library#loan16> <http://example.org/library#dueDate> "2026-12-11"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan8> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book2> <http://example.org/library#title> "The Machine Glass" .
+<http://example.org/library#book18> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book4> <http://example.org/library#publishedBy> <http://example.org/library#publisher5> .
+<http://example.org/library#loan9> <http://example.org/library#loanedBook> <http://example.org/library#book4> .
+<http://example.org/library#loan4> <http://example.org/library#dueDate> "2026-12-18"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member4> <http://example.org/library#email> "mia.haas@mail.org" .
+<http://example.org/library#loan25> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#author2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#member3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan5> <http://example.org/library#loanDate> "2026-11-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member13> <http://example.org/library#name> "Mia Haas" .
+<http://example.org/library#member13> <http://example.org/library#memberId> "M1013" .
+<http://example.org/library#loan9> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#loan14> <http://example.org/library#loanDate> "2026-11-18"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book15> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#member6> <http://example.org/library#email> "hugo.meyer@mail.org" .
+<http://example.org/library#loan22> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#member1> <http://example.org/library#memberId> "M1001" .
+<http://example.org/library#loan23> <http://example.org/library#borrower> <http://example.org/library#member2> .
+<http://example.org/library#book16> <http://example.org/library#pages> "867"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#publisher2> <http://example.org/library#name> "Rossi Press 2" .
+<http://example.org/library#loan5> <http://example.org/library#borrower> <http://example.org/library#member8> .
+<http://example.org/library#book29> <http://example.org/library#isbn> "9786198704650" .
+<http://example.org/library#author4> <http://example.org/library#birthYear> "1918"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan9> <http://example.org/library#loanDate> "2026-11-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#author13> <http://example.org/library#name> "Olga Ortiz" .
+<http://example.org/library#loan24> <http://example.org/library#dueDate> "2026-12-11"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book13> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book13> <http://example.org/library#isbn> "9789028827059" .
+<http://example.org/library#book19> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book6> <http://example.org/library#publishedBy> <http://example.org/library#publisher4> .
+<http://example.org/library#member2> <http://example.org/library#name> "Olga Rossi" .
+<http://example.org/library#book20> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book12> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#author9> <http://example.org/library#name> "Felix Novak" .
+<http://example.org/library#loan15> <http://example.org/library#dueDate> "2026-12-19"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book5> <http://example.org/library#isbn> "9793794104665" .
+<http://example.org/library#loan1> <http://example.org/library#loanDate> "2026-11-11"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan20> <http://example.org/library#loanDate> "2026-11-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book28> <http://example.org/library#writtenBy> <http://example.org/library#author6> .
+<http://example.org/library#member11> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan14> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#member5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#book24> <http://example.org/library#pages> "259"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan7> <http://example.org/library#loanDate> "2026-11-17"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book12> <http://example.org/library#pages> "545"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book20> <http://example.org/library#pages> "684"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book17> <http://example.org/library#title> "The Island Orchard" .
+<http://example.org/library#book28> <http://example.org/library#title> "The River Shadow" .
+<http://example.org/library#book28> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#member9> <http://example.org/library#email> "eva.silva@mail.org" .
+<http://example.org/library#member8> <http://example.org/library#email> "jonas.novak@mail.org" .
+<http://example.org/library#member8> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan15> <http://example.org/library#loanDate> "2026-11-19"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book8> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book15> <http://example.org/library#publishedBy> <http://example.org/library#publisher1> .
+<http://example.org/library#loan17> <http://example.org/library#loanedBook> <http://example.org/library#book9> .
+<http://example.org/library#book11> <http://example.org/library#pages> "132"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book5> <http://example.org/library#writtenBy> <http://example.org/library#author2> .
+<http://example.org/library#book21> <http://example.org/library#isbn> "9785151037601" .
+<http://example.org/library#book4> <http://example.org/library#pages> "467"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#author14> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book29> <http://example.org/library#pages> "577"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book18> <http://example.org/library#title> "The Winter Shadow" .
+<http://example.org/library#book25> <http://example.org/library#isbn> "9785695080706" .
+<http://example.org/library#member5> <http://example.org/library#name> "Klara Novak" .
+<http://example.org/library#author8> <http://example.org/library#birthYear> "1994"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book9> <http://example.org/library#writtenBy> <http://example.org/library#author8> .
+<http://example.org/library#book22> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book2> <http://example.org/library#isbn> "9797717592285" .
+<http://example.org/library#book2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan25> <http://example.org/library#borrower> <http://example.org/library#member9> .
+<http://example.org/library#book24> <http://example.org/library#writtenBy> <http://example.org/library#author9> .
+<http://example.org/library#book18> <http://example.org/library#pages> "543"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#member15> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#publisher3> <http://example.org/library#name> "Meyer Press 3" .
+<http://example.org/library#book1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan18> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#author9> <http://example.org/library#birthYear> "1971"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book13> <http://example.org/library#title> "The River River" .
+<http://example.org/library#member15> <http://example.org/library#name> "Felix Meyer" .
+<http://example.org/library#loan11> <http://example.org/library#loanDate> "2026-11-06"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#author5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book26> <http://example.org/library#pages> "582"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#author8> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#member7> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#book21> <http://example.org/library#writtenBy> <http://example.org/library#author15> .
+<http://example.org/library#publisher1> <http://example.org/library#name> "Silva Press 1" .
+<http://example.org/library#loan3> <http://example.org/library#dueDate> "2026-12-12"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan18> <http://example.org/library#loanedBook> <http://example.org/library#book23> .
+<http://example.org/library#member2> <http://example.org/library#memberId> "M1002" .
+<http://example.org/library#book14> <http://example.org/library#pages> "87"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#member11> <http://example.org/library#name> "Eva Haas" .
+<http://example.org/library#loan6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#author3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book23> <http://example.org/library#isbn> "9791504988818" .
+<http://example.org/library#book30> <http://example.org/library#pages> "325"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book29> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#author15> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book25> <http://example.org/library#pages> "194"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book23> <http://example.org/library#pages> "194"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book21> <http://example.org/library#title> "The Orchard Silent" .
+<http://example.org/library#member3> <http://example.org/library#memberId> "M1003" .
+<http://example.org/library#member10> <http://example.org/library#email> "eva.klein@mail.org" .
+<http://example.org/library#book15> <http://example.org/library#isbn> "9796521464856" .
+<http://example.org/library#book14> <http://example.org/library#isbn> "9799219587691" .
+<http://example.org/library#book10> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan7> <http://example.org/library#loanedBook> <http://example.org/library#book10> .
+<http://example.org/library#loan16> <http://example.org/library#loanDate> "2026-11-11"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan24> <http://example.org/library#loanedBook> <http://example.org/library#book1> .
+<http://example.org/library#book7> <http://example.org/library#writtenBy> <http://example.org/library#author3> .
+<http://example.org/library#loan4> <http://example.org/library#loanedBook> <http://example.org/library#book11> .
+<http://example.org/library#book29> <http://example.org/library#title> "The Silent Island" .
+<http://example.org/library#member12> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan4> <http://example.org/library#loanDate> "2026-11-18"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan3> <http://example.org/library#loanDate> "2026-11-12"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan19> <http://example.org/library#borrower> <http://example.org/library#member7> .
+<http://example.org/library#loan21> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#loan6> <http://example.org/library#loanedBook> <http://example.org/library#book11> .
+<http://example.org/library#member13> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#book28> <http://example.org/library#pages> "343"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book26> <http://example.org/library#isbn> "9799151558525" .
+<http://example.org/library#member7> <http://example.org/library#memberId> "M1007" .
+<http://example.org/library#loan3> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#author5> <http://example.org/library#name> "Tara Weber" .
+<http://example.org/library#book24> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#author10> <http://example.org/library#name> "Greta Silva" .
+<http://example.org/library#member14> <http://example.org/library#email> "felix.berg@mail.org" .
+<http://example.org/library#author6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#author12> <http://example.org/library#birthYear> "1930"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan18> <http://example.org/library#borrower> <http://example.org/library#member13> .
+<http://example.org/library#book12> <http://example.org/library#title> "The Orchard Winter" .
+<http://example.org/library#member3> <http://example.org/library#email> "noah.novak@mail.org" .
+<http://example.org/library#member5> <http://example.org/library#email> "klara.novak@mail.org" .
+<http://example.org/library#author5> <http://example.org/library#birthYear> "1940"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book1> <http://example.org/library#pages> "835"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book9> <http://example.org/library#pages> "553"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan12> <http://example.org/library#loanDate> "2026-11-05"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book25> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan4> <http://example.org/library#borrower> <http://example.org/library#member1> .
+<http://example.org/library#loan17> <http://example.org/library#loanDate> "2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book11> <http://example.org/library#writtenBy> <http://example.org/library#author2> .
+<http://example.org/library#loan15> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#loan8> <http://example.org/library#loanDate> "2026-11-08"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan2> <http://example.org/library#loanDate> "2026-11-12"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book16> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#author7> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#author2> <http://example.org/library#birthYear> "1943"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan23> <http://example.org/library#loanedBook> <http://example.org/library#book9> .
+<http://example.org/library#author3> <http://example.org/library#birthYear> "1944"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book28> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book3> <http://example.org/library#title> "The Garden North" .
+<http://example.org/library#loan7> <http://example.org/library#dueDate> "2026-12-17"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member11> <http://example.org/library#email> "eva.haas@mail.org" .
+<http://example.org/library#book30> <http://example.org/library#isbn> "9799653608158" .
+<http://example.org/library#member2> <http://example.org/library#email> "olga.rossi@mail.org" .
+<http://example.org/library#book21> <http://example.org/library#publishedBy> <http://example.org/library#publisher3> .
+<http://example.org/library#author1> <http://example.org/library#birthYear> "1954"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book1> <http://example.org/library#title> "The North Signal" .
+<http://example.org/library#book30> <http://example.org/library#title> "The Harbour Shadow" .
+<http://example.org/library#loan13> <http://example.org/library#borrower> <http://example.org/library#member14> .
+<http://example.org/library#loan11> <http://example.org/library#borrower> <http://example.org/library#member15> .
+<http://example.org/library#book18> <http://example.org/library#publishedBy> <http://example.org/library#publisher1> .
+<http://example.org/library#author13> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book26> <http://example.org/library#title> "The Silent Signal" .
+<http://example.org/library#loan2> <http://example.org/library#dueDate> "2026-12-12"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book15> <http://example.org/library#title> "The Island Shadow" .
+<http://example.org/library#book2> <http://example.org/library#pages> "155"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book6> <http://example.org/library#pages> "449"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#member9> <http://example.org/library#memberId> "M1009" .
+<http://example.org/library#book8> <http://example.org/library#title> "The Glass Garden" .
+<http://example.org/library#book3> <http://example.org/library#writtenBy> <http://example.org/library#author1> .
+<http://example.org/library#loan22> <http://example.org/library#borrower> <http://example.org/library#member10> .
+<http://example.org/library#member4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#book23> <http://example.org/library#writtenBy> <http://example.org/library#author11> .
+<http://example.org/library#book7> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#author4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#book26> <http://example.org/library#publishedBy> <http://example.org/library#publisher4> .
+<http://example.org/library#loan14> <http://example.org/library#loanedBook> <http://example.org/library#book5> .
+<http://example.org/library#loan20> <http://example.org/library#loanedBook> <http://example.org/library#book1> .
+<http://example.org/library#book20> <http://example.org/library#isbn> "9795172744211" .
+<http://example.org/library#author12> <http://example.org/library#name> "Paul Lund" .
+<http://example.org/library#member3> <http://example.org/library#name> "Noah Novak" .
+<http://example.org/library#member8> <http://example.org/library#memberId> "M1008" .
+<http://example.org/library#loan14> <http://example.org/library#borrower> <http://example.org/library#member7> .
+<http://example.org/library#author15> <http://example.org/library#name> "Hugo Novak" .
+<http://example.org/library#loan6> <http://example.org/library#borrower> <http://example.org/library#member7> .
+<http://example.org/library#book14> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book15> <http://example.org/library#writtenBy> <http://example.org/library#author11> .
+<http://example.org/library#book3> <http://example.org/library#pages> "744"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book14> <http://example.org/library#title> "The North Orchard" .
+<http://example.org/library#loan8> <http://example.org/library#borrower> <http://example.org/library#member2> .
+<http://example.org/library#book4> <http://example.org/library#title> "The Machine Silent" .
+<http://example.org/library#loan21> <http://example.org/library#loanDate> "2026-11-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book27> <http://example.org/library#writtenBy> <http://example.org/library#author3> .
+<http://example.org/library#loan23> <http://example.org/library#dueDate> "2026-12-04"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book23> <http://example.org/library#writtenBy> <http://example.org/library#author13> .
+<http://example.org/library#loan24> <http://example.org/library#loanDate> "2026-11-11"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member10> <http://example.org/library#memberId> "M1010" .
+<http://example.org/library#book11> <http://example.org/library#title> "The Machine Harbour" .
+<http://example.org/library#loan13> <http://example.org/library#dueDate> "2026-12-09"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member6> <http://example.org/library#name> "Hugo Meyer" .
+<http://example.org/library#loan2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book6> <http://example.org/library#title> "The Orchard Shadow" .
+<http://example.org/library#book10> <http://example.org/library#publishedBy> <http://example.org/library#publisher1> .
+<http://example.org/library#book8> <http://example.org/library#publishedBy> <http://example.org/library#publisher2> .
+<http://example.org/library#loan18> <http://example.org/library#dueDate> "2026-12-06"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book17> <http://example.org/library#publishedBy> <http://example.org/library#publisher2> .
+<http://example.org/library#book19> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#book12> <http://example.org/library#writtenBy> <http://example.org/library#author11> .
+<http://example.org/library#loan25> <http://example.org/library#loanDate> "2026-11-09"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#author10> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Author> .
+<http://example.org/library#loan23> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book24> <http://example.org/library#title> "The Silent Silent" .
+<http://example.org/library#book22> <http://example.org/library#pages> "190"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book19> <http://example.org/library#writtenBy> <http://example.org/library#author8> .
+<http://example.org/library#book16> <http://example.org/library#publishedBy> <http://example.org/library#publisher5> .
+<http://example.org/library#loan15> <http://example.org/library#borrower> <http://example.org/library#member15> .
+<http://example.org/library#member10> <http://example.org/library#name> "Eva Klein" .
+<http://example.org/library#book30> <http://example.org/library#publishedBy> <http://example.org/library#publisher3> .
+<http://example.org/library#book12> <http://example.org/library#publishedBy> <http://example.org/library#publisher3> .
+<http://example.org/library#member4> <http://example.org/library#name> "Mia Haas" .
+<http://example.org/library#book20> <http://example.org/library#title> "The Machine River" .
+<http://example.org/library#member2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#book16> <http://example.org/library#isbn> "9792733497277" .
+<http://example.org/library#book3> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#book7> <http://example.org/library#isbn> "9784346777758" .
+<http://example.org/library#loan13> <http://example.org/library#loanedBook> <http://example.org/library#book14> .
+<http://example.org/library#book5> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book1> <http://example.org/library#isbn> "9789097023248" .
+<http://example.org/library#author2> <http://example.org/library#name> "Greta Weber" .
+<http://example.org/library#member14> <http://example.org/library#name> "Felix Berg" .
+<http://example.org/library#book10> <http://example.org/library#writtenBy> <http://example.org/library#author4> .
+<http://example.org/library#book27> <http://example.org/library#writtenBy> <http://example.org/library#author13> .
+<http://example.org/library#loan21> <http://example.org/library#dueDate> "2026-12-03"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan7> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#publisher2> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Publisher> .
+<http://example.org/library#book8> <http://example.org/library#writtenBy> <http://example.org/library#author1> .
+<http://example.org/library#publisher6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Publisher> .
+<http://example.org/library#book23> <http://example.org/library#publishedBy> <http://example.org/library#publisher2> .
+<http://example.org/library#loan19> <http://example.org/library#loanedBook> <http://example.org/library#book29> .
+<http://example.org/library#member4> <http://example.org/library#memberId> "M1004" .
+<http://example.org/library#book9> <http://example.org/library#title> "The Harbour Paper" .
+<http://example.org/library#book22> <http://example.org/library#writtenBy> <http://example.org/library#author2> .
+<http://example.org/library#author7> <http://example.org/library#birthYear> "1959"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book8> <http://example.org/library#isbn> "9799128916518" .
+<http://example.org/library#book27> <http://example.org/library#pages> "802"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#loan10> <http://example.org/library#dueDate> "2026-12-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#book27> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book21> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#loan22> <http://example.org/library#loanDate> "2026-11-08"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#member6> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Member> .
+<http://example.org/library#loan13> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Loan> .
+<http://example.org/library#book13> <http://example.org/library#writtenBy> <http://example.org/library#author8> .
+<http://example.org/library#book25> <http://example.org/library#writtenBy> <http://example.org/library#author1> .
+<http://example.org/library#member14> <http://example.org/library#memberId> "M1014" .
+<http://example.org/library#book22> <http://example.org/library#isbn> "9798954659983" .
+<http://example.org/library#loan15> <http://example.org/library#loanedBook> <http://example.org/library#book17> .
+<http://example.org/library#author11> <http://example.org/library#name> "Clara Ortiz" .
+<http://example.org/library#book4> <http://example.org/library#writtenBy> <http://example.org/library#author6> .
+<http://example.org/library#book5> <http://example.org/library#writtenBy> <http://example.org/library#author3> .
+<http://example.org/library#loan18> <http://example.org/library#loanDate> "2026-11-06"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#loan5> <http://example.org/library#loanedBook> <http://example.org/library#book15> .
+<http://example.org/library#loan21> <http://example.org/library#loanedBook> <http://example.org/library#book9> .
+<http://example.org/library#book25> <http://example.org/library#title> "The Orchard Orchard" .
+<http://example.org/library#book27> <http://example.org/library#title> "The Silent Orchard" .
+<http://example.org/library#book24> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Book> .
+<http://example.org/library#book14> <http://example.org/library#publishedBy> <http://example.org/library#publisher1> .
+<http://example.org/library#book1> <http://example.org/library#publishedBy> <http://example.org/library#publisher4> .
+<http://example.org/library#publisher4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/library#Publisher> .
+<http://example.org/library#book5> <http://example.org/library#title> "The Letters Signal" .
+<http://example.org/library#book9> <http://example.org/library#publishedBy> <http://example.org/library#publisher6> .
+<http://example.org/library#loan6> <http://example.org/library#loanDate> "2026-11-17"^^<http://www.w3.org/2001/XMLSchema#date> .
+<http://example.org/library#author14> <http://example.org/library#birthYear> "1913"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<http://example.org/library#book13> <http://example.org/library#publishedBy> <http://example.org/library#publisher4> .
+<http://example.org/library#book26> <http://example.org/library#writtenBy> <http://example.org/library#author15> .
+<http://example.org/library#loan10> <http://example.org/library#borrower> <http://example.org/library#member5> .
+<http://example.org/library#author3> <http://example.org/library#name> "Clara Berg" .
+<http://example.org/library#loan9> <http://example.org/library#borrower> <http://example.org/library#member15> .
+<http://example.org/library#author14> <http://example.org/library#name> "Leo Klein" .
+<http://example.org/library#book9> <http://example.org/library#isbn> "9796004663331" .
+<http://example.org/library#loan8> <http://example.org/library#dueDate> "2026-12-08"^^<http://www.w3.org/2001/XMLSchema#date> .

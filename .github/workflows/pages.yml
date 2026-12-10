@@ -1,0 +1,51 @@
+name: Demo page
+
+# Builds the engine as WebAssembly, checks it against the native build, and publishes docs/
+# to GitHub Pages. Needs Settings > Pages > Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "cpp/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest  # built locally with 7.0.4
+      - name: Build WebAssembly
+        run: cpp/wasm/build.sh
+      - name: Build native
+        run: |
+          cmake -S cpp -B build -DBGPGEN_NATIVE=OFF -DBGPGEN_TESTS=OFF
+          cmake --build build -j 4 --target bgpgen
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Same workloads as the native tool
+        run: node cpp/wasm/compare_native.cjs build/bgpgen
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

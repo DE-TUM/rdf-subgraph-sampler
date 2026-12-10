@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BGPgen: Fast and Controlled Sampling of SPARQL BGP Queries</title>
+<meta name="description" content="BGPgen samples SPARQL basic graph pattern queries with exact cardinalities from a knowledge graph. Live demo in the browser.">
+<link rel="icon" href="assets/bgpgen-mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="btn small theme" id="theme" aria-label="Switch between light and dark">◐</button>
+<main>
+  <header>
+    <img class="logo" src="assets/bgpgen-mark.svg" alt="">
+    <h1>BGPgen: Fast and Controlled Sampling of SPARQL BGP Queries</h1>
+    <div class="authors">Tim Schwabe · Maribel Acosta</div>
+    <div class="affil">Technical University of Munich</div>
+    <div class="links">
+      <!-- TODO: link the paper once there is a public version -->
+      <a class="btn" href="#" aria-disabled="true" title="Not public yet">Paper (soon)</a>
+      <a class="btn primary" href="https://github.com/DE-TUM/rdf-subgraph-sampler">Code</a>
+      <a class="btn" href="https://github.com/DE-TUM/rdf-subgraph-sampler#readme">Docs</a>
+      <a class="btn" href="https://doi.org/10.5281/zenodo.19729261">Zenodo</a>
+      <a class="btn" href="#demo">Live demo</a>
+    </div>
+  </header>
+
+  <figure style="margin:24px 0 0">
+    <div class="plate"><img src="assets/approach.png" alt="BGPgen in five parts: the input template and graph, the index with one row of out-edges and in-edges per node, the search from a start node, the check for duplicates under the automorphisms of the template, and the exact cardinality."></div>
+    <figcaption>Overview of a single step of BGPgen. Try the demo below to run these steps on real data.</figcaption>
+  </figure>
+
+  <h2>Abstract</h2>
+  <!-- Abstract of the paper (10 December 2026). -->
+  <p class="abstract">
+    Developing and evaluating query engines and its components for knowledge graphs requires
+    large and diverse query workloads.
+    Existing generators are often restricted to fixed query shapes or
+    synthetic KGs, slow on large graphs, return isomorphic duplicates, and offer
+    no control over the cardinalities of the queries or over the part of the KG
+    they cover.
+    We present BGPgen, an open-source generator of SPARQL basic graph pattern (BGP)
+    workloads for arbitrary KGs. Given a template of any connected shape and size,
+    BGPgen searches the KG for queries that match it, removes isomorphic duplicates, and computes the exact cardinality of every query. The user can
+    steer the distribution of query cardinalities and raise the
+    predicate coverage of the workload.
+    On a Wikidata subset with 21 million triples, BGPgen samples queries 2.6 to 5.7
+    times faster than the closest generator with public code, counts them 10 to 503
+    times faster and needs four times less memory.
+    BGPgen is implemented in C++ and offers a Python interface, is available under the Apache-2.0 license, provides prebuilt binaries and Python packages, and was used to produce the workloads of three learned approaches for cardinality estimation and join ordering.
+  </p>
+
+  <h2 id="demo">Live demo</h2>
+  <p class="muted small" style="text-align:center;margin-top:-6px">Try out BGPgen via WebAssembly here.</p>
+  <div class="demo">
+    <div class="card">
+      <div class="field">
+        <label for="graph">Graph</label>
+        <select id="graph">
+          <option value="dbpedia">DBpedia sample: 40,244 triples</option>
+          <option value="university">University (synthetic): 4,490 triples</option>
+          <option value="library">Library (synthetic): 417 triples</option>
+        </select>
+        <div class="note" id="graph-note"></div>
+      </div>
+      <div class="field">
+        <span class="label">Template</span>
+        <div class="presets" id="presets"></div>
+        <textarea id="template" rows="3" spellcheck="false" aria-label="Template">?x B ?y, ?y B ?z, ?z B ?x</textarea>
+        <div class="err" id="template-err" role="status"></div>
+        <div class="tmpl-svg" id="template-svg"></div>
+        <div class="legend">Triple patterns are separated by commas. A node <code>?x</code> stays a variable in the query,
+          a node <code>x</code> is replaced by the matched entity, and a node <code>?x/B</code> is replaced with probability <code>--p-node</code> (0 in the demo).
+          A predicate <code>B</code> is replaced by the matched predicate, and <code>?</code> stays a variable.
+          The numbers on the edges give the order in which the search matches the triple patterns. A ✓ marks a closing step, in which both nodes are already matched and the search only checks the edge.</div>
+      </div>
+      <div class="field">
+        <label for="num">Queries: <span id="num-v">100</span></label>
+        <input id="num" type="range" min="10" max="2000" step="10" value="100">
+      </div>
+      <div class="field">
+        <label class="check"><input id="seed-groups" type="checkbox" checked><span><code>--seed-groups</code><small>Start nodes with different sets of out-predicates are visited first.</small></span></label>
+        <label class="check"><input id="skip-known" type="checkbox" checked><span><code>--skip-known</code><small>After a match that gives a known query, the search continues from the same start node.</small></span></label>
+        <label class="check"><input id="novelty" type="checkbox" checked><span><code>--novelty 1</code><small>Predicates that are rare in the workload so far are preferred.</small></span></label>
+      </div>
+      <div class="field">
+        <label for="buckets"><code>--card-buckets</code> (0 = off) and <code>--card-max</code></label>
+        <div style="display:flex;gap:6px"><input id="buckets" type="number" min="0" max="12" value="0">
+          <select id="card-max"><option value="100">10²</option><option value="1000">10³</option><option value="10000" selected>10⁴</option><option value="1000000">10⁶</option></select></div>
+        <div class="hint">The same number of queries in each of the ranges, which are equally wide on a logarithmic scale between 1 and <code>--card-max</code>.</div>
+      </div>
+      <div class="field">
+        <label for="seed"><code>--seed</code></label>
+        <input id="seed" type="number" value="42">
+      </div>
+      <button class="btn primary" id="run" style="width:100%;justify-content:center" disabled>Loading engine…</button>
+    </div>
+
+    <div class="card" id="results" aria-live="polite">
+      <div class="stats" id="stats"></div>
+      <p class="note" id="stop"></p>
+      <div class="plots">
+        <div id="hist"></div>
+        <div id="cover"></div>
+      </div>
+      <div class="qwrap" id="queries"></div>
+      <div class="row">
+        <span class="muted small">The same run with the command-line tool:</span>
+        <button class="btn small" id="download" disabled>Download JSON</button>
+      </div>
+      <pre class="cmd small" id="cli" style="margin-top:6px"></pre>
+    </div>
+  </div>
+
+  <h2 id="search">The search, step by step</h2>
+  <p class="muted small" style="text-align:center;margin-top:-6px">Replay of the search from the first start nodes of the run above, as recorded by the engine.</p>
+  <div class="card">
+    <div class="controls">
+      <button class="btn small" id="a-first" aria-label="First start node">⏮</button>
+      <button class="btn small" id="a-prev" aria-label="Previous step">◀</button>
+      <button class="btn small primary" id="a-play">Play</button>
+      <button class="btn small" id="a-next" aria-label="Next step">▶</button>
+      <button class="btn small" id="a-skip" aria-label="Next start node">⏭</button>
+      <select id="a-speed" aria-label="Speed" style="width:auto"><option value="900">slow</option><option value="400" selected>normal</option><option value="120">fast</option></select>
+      <span class="muted small" id="a-pos"></span>
+    </div>
+    <p class="log" id="a-log"></p>
+    <div class="anim">
+      <div>
+        <div class="treeview" id="a-svgtree" aria-label="Search tree of the current start node"></div>
+        <div class="legend" id="anim-legend"></div>
+      </div>
+      <div>
+        <div class="tmpl-svg" id="anim-template"></div>
+        <div class="tree" id="a-tree"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Install and use</h2>
+  <pre class="cmd"># Python package with the command-line tool (wheels on the release page)
+pip install bgpgen --no-index --find-links https://github.com/DE-TUM/rdf-subgraph-sampler/releases/expanded_assets/v2.0.0
+
+# or build the C++ engine (C++20, CMake 3.20)
+git clone https://github.com/DE-TUM/rdf-subgraph-sampler
+cd rdf-subgraph-sampler
+cmake -S cpp -B build &amp;&amp; cmake --build build -j
+
+# 1,000 triangle queries with their cardinalities, with the settings of the paper
+./build/bgpgen --data graph.nt --shape complex --template "?x B ?y, ?y B ?z, ?z B ?x" \
+  --num 1000 --seed-groups --novelty 1 --skip-known --max-known 1 \
+  --per-seed auto --retire-seeds --attempt-budget 100</pre>
+
+  <h2 id="supplement">Supplementary material</h2>
+
+  <h3>Parameters</h3>
+  <p>Unless stated otherwise, the experiments of the paper run BGPgen with <code>--seed-groups</code>,
+    <code>--novelty 1</code>, <code>--skip-known</code>, <code>--max-known 1</code>, <code>--per-seed auto</code>
+    and <code>--retire-seeds</code>, with a budget of 100 pairs per start node (<code>--attempt-budget 100</code>).
+    The following table lists the further parameters of BGPgen and their defaults.
+    <i>S</i> is the set of start nodes and <i>n</i> the number of requested queries.</p>
+  <div class="card" style="overflow-x:auto;padding:6px 10px">
+    <table class="data">
+      <thead><tr><th>Option</th><th>Meaning</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td><code>--max-candidates</code></td><td>pairs per extension step</td><td>50 (paths: no limit)</td></tr>
+        <tr><td><code>--min-new-per-pass</code></td><td>new queries a pass has to add for a further pass</td><td>5 (paths: 1)</td></tr>
+        <tr><td><code>--max-reshuffles</code></td><td>further passes after the first</td><td>30 (stars: 300)</td></tr>
+        <tr><td><code>--max-known-in-a-row</code></td><td>start nodes in a row without a new query before the run stops</td><td>max(500, |<i>S</i>|/10) (paths: 200)</td></tr>
+        <tr><td><code>--prune-after</code></td><td>pairs without a match before pruning starts, as a share of the number of extension steps times the number of triples</td><td>1/8</td></tr>
+        <tr><td><code>--max-symmetries</code></td><td>automorphisms tried for a key</td><td>720</td></tr>
+        <tr><td><code>--card-budget</code></td><td>steps of the counter per query</td><td>5·10<sup>7</sup></td></tr>
+        <tr><td><code>--novelty</code></td><td>preference for predicates that are rare in the workload</td><td>0</td></tr>
+        <tr><td><code>--card-buckets</code></td><td>number of cardinality ranges</td><td>off</td></tr>
+        <tr><td><code>--card-max</code></td><td>upper end of the last range</td><td>10<sup>6</sup></td></tr>
+        <tr><td><code>--card-step</code></td><td>step of the steering exponents</td><td>0.25</td></tr>
+        <tr><td><code>--card-exp-max</code></td><td>bound of the steering exponents</td><td>2</td></tr>
+        <tr><td><code>--max-dropped</code></td><td>counted queries dropped in a row before the run stops</td><td>max(5000, 20<i>n</i>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Queries in a haystack</h3>
+  <figure>
+    <div class="plate"><img src="assets/haystack.png" alt="Share of the planted queries found and sampling time against the number of ways to continue per step, for CEG, BGPgen without options and BGPgen, on a path, a binary tree and a triangle."></div>
+    <figcaption>Share of the 1,000 planted queries found, and the sampling time, against the number <i>d</i>
+      of ways to continue at a step, of which one leads to a match. Path: dead ends at the first two nodes.
+      Tree: at the root. Triangle: at every corner. Whiskers show the smallest and the largest of three graphs.</figcaption>
+  </figure>
+  <p>On real KGs, the number of distinct queries of a template is unknown. We therefore build synthetic graphs
+    that contain exactly 1,000 queries of a template. Each is a copy of the template with its own predicates,
+    surrounded by dead ends: at a step of the search, one of <i>d</i> edges with the right predicate leads on,
+    and the other <i>d</i> − 1 end in a node without outgoing edges. Every generator is asked for all 1,000 queries.
+    CEG finds 11&nbsp;% of the paths at <i>d</i> = 3 and 1.4&nbsp;% at <i>d</i> = 10, since its single walk per
+    start node succeeds with probability 1/<i>d</i><sup>2</sup>. BGPgen without options finds all queries up to
+    <i>d</i> = 100 and 82 to 98&nbsp;% at <i>d</i> = 1000, at the price of 12&nbsp;s for the triangle at
+    <i>d</i> = 1000. With the options of the experiments, it finds all queries up to <i>d</i> = 30 and then drops
+    to 47 to 87&nbsp;% at <i>d</i> = 100 and 5 to 13&nbsp;% at <i>d</i> = 1000. The cause is
+    <code>--retire-seeds</code>, since it drops start nodes that gave no query in a pass. The option trades
+    completeness for time and thus should be disabled when all queries of a scarce template are wanted.</p>
+
+  <h3>Size of the knowledge graph</h3>
+  <figure>
+    <div class="plate"><img src="assets/graph-size.png" alt="Time of BGPgen for loading, sampling and counting against the number of triples, for a path, a star, a tree and a cycle."></div>
+    <figcaption>Time of BGPgen for loading, sampling and counting against the size of the KG, for one template
+      per family (the number is its number of triple patterns). On the two smallest samples, fewer than
+      1,000 triangles were found (87 and 452).</figcaption>
+  </figure>
+  <p>We sample the Wikidata subset of the paper at random to graphs with 2.1 to 21.4 million triples.
+    Loading grows from 2.4 to 12&nbsp;s. Sampling 1,000 stars grows from 0.11 to 0.36&nbsp;s, and paths and trees
+    behave alike. Counting grows faster than sampling, for 1,000 trees from 0.06 to 1.1&nbsp;s.</p>
+
+
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="btn small" id="copy-bib">Copy</button>
+    <!-- TODO: replace with the final reference after the review -->
+    <pre class="cmd" id="bibtex">@software{bgpgen,
+  author  = {Schwabe, Tim and Acosta, Maribel},
+  title   = {{BGPgen}: Fast and Controlled Sampling of {SPARQL} {BGP} Queries},
+  version = {2.0.0},
+  year    = {2026},
+  doi     = {10.5281/zenodo.19729261},
+  url     = {https://github.com/DE-TUM/rdf-subgraph-sampler}
+}</pre>
+  </div>
+
+  <footer>
+    <p>The code is under the Apache-2.0 license. The sources and licenses of the demo graphs are listed in <a href="data/README.md">data/README.md</a>.
+    The demo runs in the browser. The page sets no cookies and loads nothing from other sites.</p>
+  </footer>
+</main>
+<script src="wasm/bgpgen.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
