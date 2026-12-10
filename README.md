@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://de-tum.github.io/rdf-subgraph-sampler/"><strong>Project page and live demo</strong></a>
+</p>
+
+<p align="center">
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white">
   <img alt="Python 3.9 or newer" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="Platforms: Linux, macOS" src="https://img.shields.io/badge/platforms-Linux%20%7C%20macOS-555555">
