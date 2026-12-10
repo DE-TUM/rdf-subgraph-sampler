@@ -1,6 +1,7 @@
 #include "bgpgen/sampler_complex.hpp"
 
 #include "bgpgen/matcher.hpp"
+#include "bgpgen/trace.hpp"
 
 #include <algorithm>
 #include <array>
@@ -137,14 +138,16 @@ public:
     rep.bucket_fill.assign(n_, 0);
     for (unsigned b = 0; b < n_; ++b) cap_.push_back(opt.num / n_ + (b < opt.num % n_));
     if (!opt.card.steer) return;
-    // Exponents -2, -1.75, ..., 2; every range starts at 0.
-    grid_.resize(17);
+    // Exponents -exp_max, ..., -step, 0, step, ..., exp_max; every range
+    // starts at 0, which is always on the grid.
+    const size_t half = static_cast<size_t>(opt.card.exp_max / opt.card.exp_step + 1e-9);
+    grid_.resize(2 * half + 1);
     for (size_t g = 0; g < grid_.size(); ++g) {
-      double exponent = -2.0 + 0.25 * static_cast<double>(g);
+      double exponent = opt.card.exp_step * (static_cast<double>(g) - static_cast<double>(half));
       for (PredIndex p = 0; p < store.predicate_count(); ++p)
         grid_[g].push_back(std::pow(static_cast<double>(store.triples_with(p)), exponent));
     }
-    exponent_.assign(n_, 8);
+    exponent_.assign(n_, half);
   }
 
   bool steer() const { return !grid_.empty(); }
@@ -207,8 +210,9 @@ private:
 /// and brought up to date between rounds.
 struct Worker {
   Worker(const TripleStore& store, const SubjectIndex& fwd, const SubjectIndex& rev,
-         const CompiledTemplate& tmpl, TermId bnode_base, DedupMethod method)
-      : matcher(store, fwd, rev, tmpl, bnode_base), keymaker(method) {
+         const CompiledTemplate& tmpl, TermId bnode_base, DedupMethod method,
+         size_t max_symmetries)
+      : matcher(store, fwd, rev, tmpl, bnode_base), keymaker(method, max_symmetries) {
     keymaker.set_template(tmpl);
   }
   struct Found {
@@ -393,6 +397,7 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
       Query q = build_query(tmpl, matcher, bindings);
       if (!dedup.insert(q, terms)) {
         ++rep.duplicates_skipped;
+        BGPGEN_TRACE_EV(TraceEvent::Known, 0, 0, 0, kInvalidTerm, kInvalidTerm, kInvalidTerm);
         return ++known_hits >= max_known; // true ends the search on this start node
       }
       if (buckets) {
@@ -407,6 +412,7 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
         if (outside || !buckets->open(range)) {
           ++(outside ? rep.dropped_outside : rep.dropped_full);
           ++dropped_in_a_row;
+          BGPGEN_TRACE_EV(TraceEvent::Dropped, 0, 0, outside, range, kInvalidTerm, kInvalidTerm);
           return ++known_hits >= max_known;
         }
         buckets->add(range);
@@ -414,6 +420,8 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
       }
       note_uses();
       rep.roots.push_back(current_start);
+      BGPGEN_TRACE_EV(TraceEvent::Kept, 0, 0, 0, kInvalidTerm, static_cast<TermId>(out.size()),
+                      kInvalidTerm);
       out.push_back(std::move(q));
       if (++taken >= quota || out.size() >= opt.num) return true;
       matcher.reset_budget(); // every new query gets the full budget
@@ -427,7 +435,8 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
   if (opt.threads > 1 && !weighted)
     for (unsigned t = 0; t < opt.threads; ++t) {
       workers.push_back(
-          std::make_unique<Worker>(store, fwd, rev, tmpl, bnode_base, dedup.method()));
+          std::make_unique<Worker>(store, fwd, rev, tmpl, bnode_base, dedup.method(),
+                              dedup.max_symmetries()));
       Worker* w = workers.back().get();
       w->rng.seed(rng());
       w->matcher.set_attempt_budget(opt.attempt_budget);
@@ -484,9 +493,9 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
   // auto_prune. The weight pass reads every adjacency entry once per
   // spanning-tree step. The search overhead is every candidate looked at
   // beyond the one per step that a found match needs. One DFS candidate costs
-  // at least kCandidateCost sequential entry reads (measured: >= 19 ns against
-  // 1-2 ns), so the pass is run once overhead * kCandidateCost >= pass cost.
-  constexpr uint64_t kCandidateCost = 8;
+  // at least 8 sequential entry reads (measured: >= 19 ns against 1-2 ns), so
+  // the pass is run once overhead >= prune_after * pass cost, with 1/8 as the
+  // default.
   bool auto_armed = opt.auto_prune && !opt.prune;
   uint64_t tree_steps = 0, pass_cost = 0, successes = 0;
   for (const Step& st : tmpl.steps) tree_steps += st.dir != Step::Dir::Check;
@@ -616,7 +625,8 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
 
   while (out.size() < opt.num) {
     if (auto_armed &&
-        (expansions() - successes * tree_steps) * kCandidateCost >= pass_cost) {
+        static_cast<double>(expansions() - successes * tree_steps) >=
+            opt.prune_after * static_cast<double>(pass_cost)) {
       auto_armed = false;
       rep.auto_pruned = true;
       auto t0 = std::chrono::steady_clock::now();
@@ -739,6 +749,7 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
     Query q = build_query(tmpl, matcher, opt.p_edge, opt.p_node, rng);
     if (!dedup.insert(q, terms)) {
       ++rep.duplicates_skipped;
+      BGPGEN_TRACE_EV(TraceEvent::Known, 0, 0, 0, kInvalidTerm, kInvalidTerm, kInvalidTerm);
       if (++consecutive_dups >= max_consecutive) {
         rep.stop_reason =
             "too many consecutive duplicates (" + std::to_string(consecutive_dups) + ")";
@@ -749,6 +760,8 @@ std::vector<Query> sample_complex(const TripleStore& store, const SubjectIndex& 
     consecutive_dups = 0;
     note_uses();
     rep.roots.push_back(start);
+    BGPGEN_TRACE_EV(TraceEvent::Kept, 0, 0, 0, kInvalidTerm, static_cast<TermId>(out.size()),
+                    kInvalidTerm);
     out.push_back(std::move(q));
   }
   rep.expansions = expansions();

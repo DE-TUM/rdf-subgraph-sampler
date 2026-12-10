@@ -37,8 +37,12 @@ std::string canonical_bgp_key(const std::vector<TriplePattern>& patterns);
 /// the WL key; the two kinds of keys never describe isomorphic queries.
 class Dedup {
 public:
-  explicit Dedup(DedupMethod method) : method_(method) {}
+  /// `max_symmetries`: see kMaxSymmetries. Threads that share one set need the
+  /// same value in every Dedup.
+  explicit Dedup(DedupMethod method, size_t max_symmetries = kMaxSymmetries)
+      : method_(method), max_symmetries_(max_symmetries) {}
   DedupMethod method() const { return method_; }
+  size_t max_symmetries() const { return max_symmetries_; }
 
   /// True if the query is new (and remembers it).
   bool insert(const Query& q, const TermTable& terms);
@@ -59,11 +63,12 @@ public:
   size_t size() const { return method_ == DedupMethod::Hash ? hashes_.size() : canon_.size(); }
 
   /// Templates with more symmetries than this, not counting the reordering of
-  /// interchangeable leaves, use the WL key.
+  /// interchangeable leaves, use the WL key. This is the default.
   static constexpr size_t kMaxSymmetries = 720;
 
 private:
   DedupMethod method_;
+  size_t max_symmetries_;
   std::unordered_set<uint64_t> hashes_;
   std::unordered_set<std::string> canon_;
   std::vector<std::string> parts_; // scratch

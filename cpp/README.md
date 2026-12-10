@@ -205,6 +205,28 @@ For bulk sampling the tested combination is
 Searching on after known queries without `--max-known` made bulk sampling
 several times slower.
 
+### Limits of the search and the run
+
+These values used to be fixed in the code. Their defaults are the old
+values, so a run without them gives the same workload as before. Where the
+default depends on the shape, the table gives one value per shape.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--max-candidates N` | 50 complex, no limit path | neighbour candidates tried per search step; 0 = no limit |
+| `--min-new-per-pass N` | 5 star and complex, 0 path | a pass over the start nodes that adds fewer new queries ends the run; 0 = never |
+| `--max-reshuffles N` | 300 star, 30 path and complex | most passes after the first one |
+| `--max-known-in-a-row N` | 200 path, otherwise 0 | start nodes in a row that gave only known queries (star: duplicates) before the run stops; 0 = max(500, start nodes / 10) |
+| `--prune-after R` | 0.125 | with auto pruning: switch pruning on once the wasted candidates reach R times (tree steps x triples), the cost of the counts |
+| `--max-symmetries N` | 720 | `--dedup symmetry`: a template with more symmetries than N gets the `wl` key instead (same duplicates, slower) |
+| `--card-step D` | 0.25 | with `--card-buckets`: step of the steering exponents; must be above 0 |
+| `--card-exp-max G` | 2 | with `--card-buckets`: largest steering exponent. The exponents are -G ... G in steps of D (the last one not above G); every range starts at 0 |
+| `--max-dropped N` | 0 = max(5000, 20 x `--num`) | with `--card-buckets`: stop after N counted queries in a row that were dropped |
+
+The Python module takes the same options as keywords (`max_candidates=1`,
+`card_exp_max=1.0`, ...). For the first four, `None` means the default of
+the shape.
+
 `bench/` holds the experiment drivers for these options
 (`eval_improvements.cpp`, `analyze_improvements.py`, `steering_grid.sh`,
 `analyze_steering.py`).

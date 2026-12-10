@@ -16,6 +16,9 @@ struct StarOptions {
   double p_predicate = 1.0; // probability a predicate is bound
   unsigned min_objects = 0; // bound-object count range, already clamped to size
   unsigned max_objects = 0;
+  size_t max_reshuffles = 300;  // passes after the first
+  size_t min_new_per_pass = 5;  // fewer new queries in a pass end the run
+  size_t max_consecutive = 0;   // duplicates in a row; 0 = max(500, n_stars/10)
 };
 
 /// Per-record metadata mirroring the Python star generator's extra fields.
@@ -64,7 +67,7 @@ struct SampleReport {
 /// Python generator: shuffle candidate subjects, pass through without
 /// replacement, reshuffle between passes (max 300), stop on an unproductive
 /// pass (0 new), a diminishing pass (<5 new), or max(500, n_stars/10)
-/// consecutive duplicates.
+/// consecutive duplicates. The numbers are the defaults of StarOptions.
 std::vector<StarRecord> sample_stars(const TripleStore& store, const SubjectIndex& index,
                                      const TermTable& terms, const StarOptions& opt, Dedup& dedup,
                                      std::mt19937_64& rng, SampleReport* report = nullptr);

@@ -45,6 +45,19 @@ struct OptSpec {
         [](const Run& r) -> nb::object { return nb::cast(static_cast<type>(r.field)); }  \
   }
 
+// A count whose default depends on the shape: None = the shape's own value.
+#define BGPGEN_OPT_OR_NONE(name, kinds, field)                                           \
+  OptSpec {                                                                              \
+    name, kinds,                                                                         \
+        [](Run& r, nb::handle v) {                                                       \
+          if (v.is_none()) r.field.reset();                                              \
+          else r.field = nb::cast<size_t>(v);                                            \
+        },                                                                               \
+        [](const Run& r) -> nb::object {                                                 \
+          return r.field ? nb::cast(*r.field) : nb::object(nb::none());                  \
+        }                                                                                \
+  }
+
 const OptSpec kOptions[] = {
     BGPGEN_OPT("num", All, w.num, size_t),
     BGPGEN_OPT("seed", All, w.seed, uint64_t),
@@ -64,6 +77,10 @@ const OptSpec kOptions[] = {
                       : r.w.dedup == DedupMethod::Hash ? "hash"
                                                        : "symmetry");
      }},
+    BGPGEN_OPT("max_symmetries", All, w.max_symmetries, size_t),
+    BGPGEN_OPT_OR_NONE("min_new_per_pass", All, w.min_new_per_pass),
+    BGPGEN_OPT_OR_NONE("max_reshuffles", All, w.max_reshuffles),
+    BGPGEN_OPT_OR_NONE("max_known_in_a_row", All, w.max_known_in_a_row),
     BGPGEN_OPT("cardinality", All, cardinality, bool),
     BGPGEN_OPT("card_budget", All, card_budget, uint64_t),
 
@@ -81,7 +98,9 @@ const OptSpec kOptions[] = {
     BGPGEN_OPT("early_checks", Template, w.early_checks, bool),
     BGPGEN_OPT("prune", Search, w.prune, bool),
     BGPGEN_OPT("auto_prune", Search, w.auto_prune, bool),
+    BGPGEN_OPT("prune_after", Search, w.prune_after, double),
     BGPGEN_OPT("attempt_budget", Search, w.attempt_budget, uint64_t),
+    BGPGEN_OPT_OR_NONE("max_candidates", Search, w.max_candidates),
     BGPGEN_OPT("degree_check", Search, w.degree_check, bool),
     BGPGEN_OPT("pred_first", Search, w.pred_first, bool),
     {"novelty", Search,
@@ -109,6 +128,9 @@ const OptSpec kOptions[] = {
     BGPGEN_OPT("card_buckets", Search, w.card_buckets, unsigned),
     BGPGEN_OPT("card_max", Search, w.card_max, double),
     BGPGEN_OPT("card_steer", Search, w.card_steer, bool),
+    BGPGEN_OPT("card_step", Search, w.card_step, double),
+    BGPGEN_OPT("card_exp_max", Search, w.card_exp_max, double),
+    BGPGEN_OPT("max_dropped", Search, w.max_dropped, size_t),
     BGPGEN_OPT("sample_threads", Search, w.sample_threads, unsigned),
     {"sampling", Search,
      [](Run& r, nb::handle v) {
@@ -124,6 +146,7 @@ const OptSpec kOptions[] = {
 };
 
 #undef BGPGEN_OPT
+#undef BGPGEN_OPT_OR_NONE
 
 /// The options of one sampling call. Unknown names and names that the call
 /// does not use are errors, so a typo cannot pass unnoticed.

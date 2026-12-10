@@ -42,6 +42,8 @@ Usage: bgpgen --data graph.nt[.gz] --shape SHAPE --size N [options]
   --max-objects-instantiated N   star: max bound objects (default ceil(size/2))
   --dedup METHOD          symmetry (default) | wl | hash. symmetry gives the same
                           result as wl and is much faster for path/complex
+  --max-symmetries N      with --dedup symmetry: a template with more symmetries than
+                          N gets the wl key instead (default 720)
   --no-cardinality        skip the in-memory COUNT(*) pass (y = -1)
   --card-budget N         max enumeration steps per count (default 50000000)
   --prune                 path/complex: skip start nodes and neighbours that cannot
@@ -49,8 +51,12 @@ Usage: bgpgen --data graph.nt[.gz] --shape SHAPE --size N [options]
                           from the start. Default: switched on during the run once
                           failed attempts have cost as much as computing the counts
   --no-auto-prune         never switch pruning on during the run
+  --prune-after R         switch pruning on once the wasted candidates reach R times
+                          (tree steps x triples), the cost of the counts (default 0.125)
   --attempt-budget N      path/complex, dfs: give up on a start node after looking at
                           N neighbour candidates (default 0 = no limit)
+  --max-candidates N      path/complex, dfs: pairs tried per search step, 0 = no limit
+                          (default 50 for complex, no limit for path)
   --no-degree-check       path/complex: also try graph nodes with fewer different
                           neighbours than their template node needs (no match
                           can use them; default: skip them)
@@ -76,8 +82,22 @@ Usage: bgpgen --data graph.nt[.gz] --shape SHAPE --size N [options]
                           between 1 and --card-max. Counts every new query when it
                           is found; implies --skip-known and --pred-first
   --card-max X            upper end of the last range (default 1e6)
+  --card-step D           with --card-buckets: step of the steering exponents
+                          (default 0.25, must be above 0)
+  --card-exp-max G        with --card-buckets: largest steering exponent, the grid
+                          is -G ... G in steps of D, every range starts at 0
+                          (default 2)
+  --max-dropped N         with --card-buckets: stop after N counted queries in a row
+                          that were dropped (default 0 = max(5000, 20 x --num))
   --no-card-steer         with --card-buckets: do not steer the predicate choice
                           towards the ranges that still lack queries
+  --min-new-per-pass N    stop when a pass over the start nodes adds fewer than N new
+                          queries, 0 = never (default 5; 0 for path)
+  --max-reshuffles N      most passes after the first one (default 300 for star,
+                          30 for path and complex)
+  --max-known-in-a-row N  stop after N start nodes in a row that gave only known
+                          queries (star: duplicates), 0 = max(500, start nodes / 10)
+                          (default 200 for path, 0 otherwise)
   --sample-threads N      path/complex, dfs: search with N threads (default 1; implies
                           --skip-known). The workload is repeatable for the same
                           seed and N, and differs between values of N
@@ -123,6 +143,13 @@ Options parse_args(int argc, char** argv) {
     if (i + 1 >= argc) throw bgpgen::BgpError(std::string(flag) + " needs a value");
     return argv[++i];
   };
+  // A count: a whole number, not negative.
+  auto count = [&](int& i, const char* flag) -> size_t {
+    std::string v = value(i, flag);
+    if (v.empty() || v.find_first_not_of("0123456789") != std::string::npos)
+      throw bgpgen::BgpError(std::string(flag) + " needs a whole number, not '" + v + "'");
+    return std::stoull(v);
+  };
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     if (arg == "--data") opt.data = value(i, "--data");
@@ -164,6 +191,16 @@ Options parse_args(int argc, char** argv) {
     }
     else if (arg == "--root-alpha") opt.w.root_alpha = std::stod(value(i, "--root-alpha"));
     else if (arg == "--no-auto-prune") opt.w.auto_prune = false;
+    else if (arg == "--prune-after") opt.w.prune_after = std::stod(value(i, "--prune-after"));
+    else if (arg == "--max-candidates") opt.w.max_candidates = count(i, "--max-candidates");
+    else if (arg == "--min-new-per-pass") opt.w.min_new_per_pass = count(i, "--min-new-per-pass");
+    else if (arg == "--max-reshuffles") opt.w.max_reshuffles = count(i, "--max-reshuffles");
+    else if (arg == "--max-known-in-a-row")
+      opt.w.max_known_in_a_row = count(i, "--max-known-in-a-row");
+    else if (arg == "--max-symmetries") opt.w.max_symmetries = count(i, "--max-symmetries");
+    else if (arg == "--card-step") opt.w.card_step = std::stod(value(i, "--card-step"));
+    else if (arg == "--card-exp-max") opt.w.card_exp_max = std::stod(value(i, "--card-exp-max"));
+    else if (arg == "--max-dropped") opt.w.max_dropped = count(i, "--max-dropped");
     else if (arg == "--attempt-budget")
       opt.w.attempt_budget = std::stoull(value(i, "--attempt-budget"));
     else if (arg == "--no-degree-check") opt.w.degree_check = false;

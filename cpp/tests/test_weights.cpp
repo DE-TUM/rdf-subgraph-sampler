@@ -5,6 +5,7 @@
 #include "bgpgen/matcher.hpp"
 #include "bgpgen/nt_parser.hpp"
 #include "bgpgen/sampler_complex.hpp"
+#include "bgpgen/workload.hpp"
 
 #include <algorithm>
 #include <map>
@@ -591,4 +592,130 @@ TEST_CASE("cardinality targets fill every range with counted queries") {
       for (const Query& q : qs) CHECK(q.y < 10);
     }
   }
+}
+
+TEST_CASE("max_candidates of the template limits the neighbours tried per step") {
+  // Hub h with 10 out-neighbours; "?r B ?a" matches 10 times from h.
+  std::string nt;
+  for (int i = 0; i < 10; ++i) nt += edge("h", "p", "t" + std::to_string(i));
+  auto g = load(nt);
+  CompiledTemplate tmpl = parse_template("?r B ?a");
+  CHECK(tmpl.max_candidates == 50);
+  const TermId h = g->terms.find_iri("http://h");
+  for (uint32_t limit : {1u, 4u, 50u, 0xFFFFFFFFu}) {
+    tmpl.max_candidates = limit;
+    Matcher m(g->store, g->fwd, g->rev, tmpl, g->terms.bnode_base());
+    size_t matches = 0;
+    m.set_on_match([&] {
+      ++matches;
+      return false; // go on, as skip_known does
+    });
+    std::mt19937_64 rng(1);
+    m.match(h, rng);
+    CAPTURE(limit);
+    CHECK(matches == std::min<size_t>(limit, 10));
+  }
+}
+
+TEST_CASE("prune_after sets when auto_prune switches pruning on") {
+  // The graph of the auto_prune test above: failed attempts waste candidates.
+  std::string nt = edge("a0", "p", "a1") + edge("a1", "p", "a2") + edge("a2", "p", "a3") +
+                   edge("a3", "p", "a4");
+  for (int b = 0; b < 40; ++b) {
+    std::string s = "s" + std::to_string(b);
+    for (int i = 0; i < 6; ++i) {
+      std::string t = "t" + std::to_string(b) + "_" + std::to_string(i);
+      nt += edge(s, "q", t);
+      for (int j = 0; j < 6; ++j) nt += edge(t, "q", "u" + t + "_" + std::to_string(j));
+    }
+  }
+  auto g = load(nt);
+  CompiledTemplate tmpl = make_chain_template(3);
+  ComplexOptions co;
+  co.num = 5;
+  co.p_node = 1.0;
+  co.min_new_per_pass = 0;
+  co.auto_prune = true;
+  auto run = [&](double prune_after) {
+    co.prune_after = prune_after;
+    Dedup dedup(DedupMethod::Wl);
+    std::mt19937_64 rng(11);
+    SampleReport rep;
+    auto qs = sample_complex(g->store, g->fwd, g->rev, g->terms, tmpl, co, dedup, rng, &rep);
+    CHECK(qs.size() == 2);
+    return rep;
+  };
+  CHECK(co.prune_after == 0.125);
+  SampleReport def = run(0.125), late = run(1e9), at_once = run(0.0);
+  CHECK(def.auto_pruned);
+  CHECK(!late.auto_pruned); // overhead never reaches a billion passes
+  CHECK(at_once.auto_pruned);
+  CHECK(at_once.expansions < def.expansions); // pruned from the first start node on
+}
+
+TEST_CASE("cardinality steering grid: step and bound can be set, every range starts at 0") {
+  std::string nt;
+  for (int k : {2, 5, 8, 20, 50, 80})
+    for (int i = 0; i < k; ++i)
+      nt += edge("s" + std::to_string(k) + "_" + std::to_string(i), "p" + std::to_string(k),
+                 "o" + std::to_string(i));
+  auto g = load(nt);
+  CompiledTemplate tmpl = parse_template("?a B ?b");
+  // Defaults, a coarse grid, a bound that is no multiple of the step, no steering room.
+  const double grids[][2] = {{0.25, 2.0}, {1.0, 1.0}, {0.3, 1.0}, {0.5, 0.0}};
+  for (const auto& grid : grids) {
+    CAPTURE(grid[0]);
+    CAPTURE(grid[1]);
+    ComplexOptions co;
+    co.num = 4;
+    co.card.buckets = 2;
+    co.card.max_card = 100;
+    co.card.exp_step = grid[0];
+    co.card.exp_max = grid[1];
+    Dedup dedup(DedupMethod::Symmetry);
+    std::mt19937_64 rng(1);
+    SampleReport rep;
+    auto qs = sample_complex(g->store, g->fwd, g->rev, g->terms, tmpl, co, dedup, rng, &rep);
+    CHECK(qs.size() == 4);
+    CHECK(rep.bucket_fill == std::vector<size_t>{2, 2});
+  }
+  // Nonsense values are rejected by the workload functions.
+  CHECK(ComplexOptions().card.exp_step == 0.25);
+  CHECK(ComplexOptions().card.exp_max == 2.0);
+  WorkloadOptions w;
+  w.card_buckets = 2;
+  w.card_max = 100;
+  w.card_step = 0.0;
+  CHECK_THROWS_AS(sample_path_workload(g->store, g->fwd, g->rev, g->terms, 1, w), BgpError);
+  w.card_step = 0.25;
+  w.card_exp_max = -1.0;
+  CHECK_THROWS_AS(sample_path_workload(g->store, g->fwd, g->rev, g->terms, 1, w), BgpError);
+  w.card_exp_max = 2.0;
+  w.prune_after = -1.0;
+  CHECK_THROWS_AS(sample_path_workload(g->store, g->fwd, g->rev, g->terms, 1, w), BgpError);
+}
+
+TEST_CASE("max_dropped_in_a_row ends a run that only drops counted queries") {
+  std::string nt;
+  for (int k : {2, 5, 8, 20, 50, 80})
+    for (int i = 0; i < k; ++i)
+      nt += edge("s" + std::to_string(k) + "_" + std::to_string(i), "p" + std::to_string(k),
+                 "o" + std::to_string(i));
+  auto g = load(nt);
+  CompiledTemplate tmpl = parse_template("?a B ?b");
+  ComplexOptions co;
+  co.num = 4;
+  co.card.buckets = 2;
+  co.card.max_card = 10; // 20, 50 and 80 lie outside; only three queries fit
+  co.min_new_per_pass = 0;
+  auto run = [&](size_t max_dropped) {
+    co.card.max_dropped_in_a_row = max_dropped;
+    Dedup dedup(DedupMethod::Symmetry);
+    std::mt19937_64 rng(1);
+    SampleReport rep;
+    sample_complex(g->store, g->fwd, g->rev, g->terms, tmpl, co, dedup, rng, &rep);
+    return rep.stop_reason;
+  };
+  CHECK(run(1).find("counted queries in a row") != std::string::npos);
+  CHECK(run(0).find("counted queries in a row") == std::string::npos);
 }

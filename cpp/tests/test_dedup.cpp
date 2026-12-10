@@ -411,3 +411,27 @@ TEST_CASE("Dedup symmetry without a template falls back to wl") {
   CHECK(sym.insert(q1, terms));
   CHECK(!sym.insert(q2, terms));
 }
+
+TEST_CASE("max_symmetries 1 uses the general key but still finds duplicates") {
+  CHECK(Dedup(DedupMethod::Symmetry).max_symmetries() == Dedup::kMaxSymmetries);
+  CompiledTemplate t = parse_template("?x B ?y, ?y B ?z, ?z B ?x"); // three rotations
+  TermTable terms;
+  std::mt19937_64 rng(1);
+  Dedup full(DedupMethod::Symmetry), limited(DedupMethod::Symmetry, 1), wl(DedupMethod::Wl);
+  full.set_template(t);
+  limited.set_template(t);
+  CHECK(limited.max_symmetries() == 1);
+  size_t kept = 0;
+  std::string key_full, key_limited;
+  for (int i = 0; i < 3000; ++i) {
+    Query q = random_template_query(t, rng, 0.0);
+    full.key(q, terms, key_full);
+    limited.key(q, terms, key_limited);
+    CHECK(key_full != key_limited); // the two kinds of keys never meet
+    bool a = limited.insert(q, terms), b = wl.insert(q, terms);
+    REQUIRE(a == b);
+    kept += a;
+  }
+  CHECK(kept > 10);
+  CHECK(kept < 3000);
+}

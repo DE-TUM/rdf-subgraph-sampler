@@ -9,6 +9,7 @@
 #include "bgpgen/term_table.hpp"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,26 @@ struct WorkloadOptions {
   unsigned sample_threads = 1;
   ComplexOptions::Sampling sampling = ComplexOptions::Sampling::Dfs;
   double root_alpha = 1.0;
+
+  // Limits of the search and the run. Where the default depends on the
+  // shape, the option is empty by default and the shape's own value is used.
+  /// Pairs tried per search step, 0 = no limit. Default: 50 for templates,
+  /// no limit for paths.
+  std::optional<size_t> max_candidates;
+  /// Fewest new queries a pass must add, 0 = no such stop. Default: 5 for
+  /// stars and templates, 0 for paths.
+  std::optional<size_t> min_new_per_pass;
+  /// Most passes after the first one. Default: 300 for stars, 30 for paths
+  /// and templates.
+  std::optional<size_t> max_reshuffles;
+  /// Start nodes in a row that gave only known queries before the run stops,
+  /// 0 = max(500, start nodes / 10). Default: 200 for paths, 0 otherwise.
+  std::optional<size_t> max_known_in_a_row;
+  double prune_after = 0.125; ///< see ComplexOptions::prune_after
+  size_t max_symmetries = Dedup::kMaxSymmetries; ///< see Dedup
+  double card_step = 0.25;    ///< see ComplexOptions::CardTargets::exp_step
+  double card_exp_max = 2.0;  ///< see ComplexOptions::CardTargets::exp_max
+  size_t max_dropped = 0;     ///< counted queries dropped in a row; 0 = max(5000, 20 * num)
 };
 
 /// splitmix64 over (seed, size): unrelated streams for different sizes.

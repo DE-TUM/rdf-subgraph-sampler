@@ -3,6 +3,7 @@
 #include "bgpgen/types.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <span>
 #include <vector>
 

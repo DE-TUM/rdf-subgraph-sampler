@@ -221,7 +221,7 @@ std::string canonical_bgp_key(const std::vector<TriplePattern>& patterns) {
 void Dedup::set_template(const CompiledTemplate& tmpl) {
   if (method_ != DedupMethod::Symmetry) return;
   tmpl_ = &tmpl;
-  symmetries_ = template_symmetries(tmpl, kMaxSymmetries);
+  symmetries_ = template_symmetries(tmpl, max_symmetries_);
 }
 
 bool Dedup::symmetry_key(const Query& q, std::string& key) {

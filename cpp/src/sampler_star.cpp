@@ -8,9 +8,6 @@ namespace bgpgen {
 
 namespace {
 
-constexpr size_t kMaxReshuffles = 300;
-constexpr size_t kMinNewPerPass = 5;
-
 /// Fills `out` with `k` distinct values from [0, n), in random pick order
 /// (rejection sampling — k is tiny, so the linear duplicate scan is cheap).
 void sample_distinct(uint32_t n, uint32_t k, std::mt19937_64& rng, std::vector<uint32_t>& out) {
@@ -38,7 +35,8 @@ std::vector<StarRecord> sample_stars(const TripleStore& store, const SubjectInde
     rep.stop_reason = "no subjects with degree >= size";
     return out;
   }
-  const size_t max_consecutive = std::max<size_t>(500, stars.size() / 10);
+  const size_t max_consecutive =
+      opt.max_consecutive ? opt.max_consecutive : std::max<size_t>(500, stars.size() / 10);
 
   std::shuffle(stars.begin(), stars.end(), rng);
   size_t star_i = 0;
@@ -56,12 +54,12 @@ std::vector<StarRecord> sample_stars(const TripleStore& store, const SubjectInde
         rep.stop_reason = "dataset exhausted (no new queries in a full pass)";
         break;
       }
-      if (new_in_pass < kMinNewPerPass) {
-        rep.stop_reason = "diminishing returns (<" + std::to_string(kMinNewPerPass) +
+      if (new_in_pass < opt.min_new_per_pass) {
+        rep.stop_reason = "diminishing returns (<" + std::to_string(opt.min_new_per_pass) +
                           " new queries in a pass)";
         break;
       }
-      if (rep.reshuffles >= kMaxReshuffles) {
+      if (rep.reshuffles >= opt.max_reshuffles) {
         rep.stop_reason = "max reshuffles reached";
         break;
       }

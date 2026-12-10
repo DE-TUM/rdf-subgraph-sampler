@@ -34,6 +34,11 @@ struct ComplexOptions {
   /// can root the template.
   bool auto_prune = false;
 
+  /// With auto_prune: pruning is switched on once the search overhead has
+  /// reached this many times the cost of the match-weight pass (tree steps
+  /// times triples). 0.125 = one candidate looked at costs 8 entry reads.
+  double prune_after = 0.125;
+
   /// DFS only: give up on a start node after this many neighbour candidates
   /// (0 = no limit). See Matcher::set_attempt_budget.
   uint64_t attempt_budget = 0;
@@ -99,6 +104,10 @@ struct ComplexOptions {
     /// Stop after this many counted queries in a row that were dropped.
     /// 0 = max(5000, 20 * num).
     size_t max_dropped_in_a_row = 0;
+    /// Steering exponents g lie on the grid 0, +-step, +-2 step, ... up to
+    /// exp_max (the last one not above it). Every range starts at g = 0.
+    double exp_step = 0.25;
+    double exp_max = 2.0;
   };
   CardTargets card;
 

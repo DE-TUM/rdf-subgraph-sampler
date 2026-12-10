@@ -1,5 +1,12 @@
 #include "bgpgen/matcher.hpp"
 
+#include "bgpgen/trace.hpp"
+
+// Trace events of one candidate (step_idx, st, cand and e in scope).
+#define BGPGEN_TRACE_CAND(kind, reason)                                                       \
+  BGPGEN_TRACE_EV(TraceEvent::kind, static_cast<uint8_t>(step_idx), st.new_slot,              \
+                  TraceEvent::reason, cand, store_.pred_term(e.pred), kInvalidTerm)
+
 #include <algorithm>
 #include <cmath>
 
@@ -35,6 +42,7 @@ bool Matcher::match(TermId start, std::mt19937_64& rng) {
   node_assign_[tmpl_.root_slot] = start;
   attempt_start_ = expansions_;
   gave_up_ = false;
+  BGPGEN_TRACE_EV(TraceEvent::Start, 0, tmpl_.root_slot, 0, start, kInvalidTerm, kInvalidTerm);
   return dfs(0, rng);
 }
 
@@ -56,10 +64,16 @@ bool Matcher::dfs(size_t step_idx, std::mt19937_64& rng) {
         check_preds_.push_back(store_.pred_term(e.pred));
         check_pidx_.push_back(e.pred);
       }
-    if (check_preds_.empty()) return false;
+    if (check_preds_.empty()) {
+      BGPGEN_TRACE_EV(TraceEvent::CheckFail, static_cast<uint8_t>(step_idx), tt.o_slot, 0, s,
+                      kInvalidTerm, o);
+      return false;
+    }
     size_t pick = rng() % check_preds_.size();
     pred_assign_[st.edge] = check_preds_[pick];
     pred_index_assign_[st.edge] = check_pidx_[pick];
+    BGPGEN_TRACE_EV(TraceEvent::CheckOk, static_cast<uint8_t>(step_idx), tt.o_slot, 0, s,
+                    check_preds_[pick], o);
     if (dfs(step_idx + 1, rng)) return true;
     pred_assign_[st.edge] = kInvalidTerm;
     return false;
@@ -68,7 +82,11 @@ bool Matcher::dfs(size_t step_idx, std::mt19937_64& rng) {
   bool fwd = st.dir == Step::Dir::Fwd;
   TermId known = node_assign_[fwd ? tt.s_slot : tt.o_slot];
   std::span<const SubjectIndex::Entry> row = (fwd ? fwd_ : rev_).row_of(known);
-  if (row.empty()) return false;
+  if (row.empty()) {
+    BGPGEN_TRACE_EV(TraceEvent::DeadEnd, static_cast<uint8_t>(step_idx),
+                    fwd ? tt.s_slot : tt.o_slot, 0, known, kInvalidTerm, kInvalidTerm);
+    return false;
+  }
   if (pred_first_) return extend_pred_first(step_idx, row, rng);
 
   // Up to max_candidates random distinct row offsets, via incremental
@@ -86,6 +104,8 @@ bool Matcher::dfs(size_t step_idx, std::mt19937_64& rng) {
   for (uint32_t i = 0; i < limit; ++i) {
     if (budget_ && expansions_ - attempt_start_ >= budget_) {
       gave_up_ = true;
+      BGPGEN_TRACE_EV(TraceEvent::GiveUp, static_cast<uint8_t>(step_idx), st.new_slot, 0,
+                      known, kInvalidTerm, kInvalidTerm);
       break;
     }
     uint32_t j = i + static_cast<uint32_t>(rng() % (n - i));
@@ -95,20 +115,30 @@ bool Matcher::dfs(size_t step_idx, std::mt19937_64& rng) {
     TermId cand = e.obj;
     ++expansions_;
     if (cand >= bnode_base_) continue; // IRI->IRI subgraph only
-    if (weights_ && !(weights_->weight(st.new_slot, cand) > 0.0)) continue; // dead end
-    if (used(cand)) continue;          // injective match (simple paths)
+    if (weights_ && !(weights_->weight(st.new_slot, cand) > 0.0)) { // dead end
+      BGPGEN_TRACE_CAND(Reject, Weight);
+      continue;
+    }
+    if (used(cand)) { // injective match (simple paths)
+      BGPGEN_TRACE_CAND(Reject, Used);
+      continue;
+    }
     // A slot with one template neighbour is reached through it; nothing to check.
     if (degree_check_ && deg_.all[st.new_slot] > 1 &&
-        !degree_ok(st.new_slot, cand))
+        !degree_ok(st.new_slot, cand)) {
+      BGPGEN_TRACE_CAND(Reject, Degree);
       continue;
+    }
 
     node_assign_[st.new_slot] = cand;
     pred_assign_[st.edge] = store_.pred_term(e.pred);
     pred_index_assign_[st.edge] = e.pred;
+    BGPGEN_TRACE_CAND(Assign, None);
     if (dfs(step_idx + 1, rng)) {
       found = true;
       break;
     }
+    BGPGEN_TRACE_CAND(Undo, None);
     node_assign_[st.new_slot] = kInvalidTerm;
     pred_assign_[st.edge] = kInvalidTerm;
     if (gave_up_) break;
@@ -178,6 +208,8 @@ bool Matcher::extend_pred_first(size_t step_idx, std::span<const SubjectIndex::E
   for (uint32_t i = 0; i < limit && live > 0; ++i) {
     if (budget_ && expansions_ - attempt_start_ >= budget_) {
       gave_up_ = true;
+      BGPGEN_TRACE_EV(TraceEvent::GiveUp, static_cast<uint8_t>(step_idx), st.new_slot, 0,
+                      kInvalidTerm, kInvalidTerm, kInvalidTerm);
       break;
     }
     Group* g = nullptr;
@@ -209,17 +241,28 @@ bool Matcher::extend_pred_first(size_t step_idx, std::span<const SubjectIndex::E
     TermId cand = e.obj;
     ++expansions_;
     if (cand >= bnode_base_) continue;
-    if (weights_ && !(weights_->weight(st.new_slot, cand) > 0.0)) continue;
-    if (used(cand)) continue;
-    if (degree_check_ && deg_.all[st.new_slot] > 1 && !degree_ok(st.new_slot, cand)) continue;
+    if (weights_ && !(weights_->weight(st.new_slot, cand) > 0.0)) {
+      BGPGEN_TRACE_CAND(Reject, Weight);
+      continue;
+    }
+    if (used(cand)) {
+      BGPGEN_TRACE_CAND(Reject, Used);
+      continue;
+    }
+    if (degree_check_ && deg_.all[st.new_slot] > 1 && !degree_ok(st.new_slot, cand)) {
+      BGPGEN_TRACE_CAND(Reject, Degree);
+      continue;
+    }
 
     node_assign_[st.new_slot] = cand;
     pred_assign_[st.edge] = store_.pred_term(e.pred);
     pred_index_assign_[st.edge] = e.pred;
+    BGPGEN_TRACE_CAND(Assign, None);
     if (dfs(step_idx + 1, rng)) {
       found = true;
       break;
     }
+    BGPGEN_TRACE_CAND(Undo, None);
     node_assign_[st.new_slot] = kInvalidTerm;
     pred_assign_[st.edge] = kInvalidTerm;
     if (gave_up_) break;

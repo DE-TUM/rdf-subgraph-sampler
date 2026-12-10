@@ -91,3 +91,37 @@ TEST_CASE("hash dedup collapses same pattern from different subjects") {
   CHECK(recs.size() == 1);
   CHECK(rep.duplicates_skipped > 0);
 }
+
+TEST_CASE("star run limits can be set") {
+  auto g = load(kToyGraph);
+  StarOptions opt;
+  opt.size = 3;
+  opt.num = 100;
+  opt.max_objects = 0;
+  opt.min_new_per_pass = 0;
+  // Two stars have degree 3 and give one unique query between them.
+  auto run = [&](const StarOptions& o) {
+    Dedup dedup(DedupMethod::Hash);
+    std::mt19937_64 rng(7);
+    SampleReport rep;
+    sample_stars(g->store, g->index, g->terms, o, dedup, rng, &rep);
+    return rep;
+  };
+  CHECK(StarOptions().max_reshuffles == 300);
+  CHECK(StarOptions().min_new_per_pass == 5);
+  CHECK(run(opt).stop_reason == "dataset exhausted (no new queries in a full pass)");
+
+  StarOptions in_a_row = opt;
+  in_a_row.max_consecutive = 1;
+  CHECK(run(in_a_row).stop_reason == "too many consecutive duplicates (1)");
+
+  StarOptions per_pass = opt;
+  per_pass.min_new_per_pass = 2;
+  CHECK(run(per_pass).stop_reason == "diminishing returns (<2 new queries in a pass)");
+
+  StarOptions passes = opt;
+  passes.max_reshuffles = 0;
+  SampleReport rep = run(passes);
+  CHECK(rep.stop_reason == "max reshuffles reached");
+  CHECK(rep.reshuffles == 0);
+}
