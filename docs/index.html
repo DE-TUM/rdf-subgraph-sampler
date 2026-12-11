@@ -70,30 +70,33 @@
         <textarea id="template" rows="3" spellcheck="false" aria-label="Template">?x B ?y, ?y B ?z, ?z B ?x</textarea>
         <div class="err" id="template-err" role="status"></div>
         <div class="tmpl-svg" id="template-svg"></div>
+        <details class="more"><summary>Template syntax</summary>
         <div class="legend">Triple patterns are separated by commas. A node <code>?x</code> stays a variable in the query,
           a node <code>x</code> is replaced by the matched entity, and a node <code>?x/B</code> is replaced with probability <code>--p-node</code> (0 in the demo).
           A predicate <code>B</code> is replaced by the matched predicate, and <code>?</code> stays a variable.
           The numbers on the edges give the order in which the search matches the triple patterns. A ✓ marks a closing step, in which both nodes are already matched and the search only checks the edge.</div>
+        </details>
       </div>
       <div class="field">
         <label for="num">Queries: <span id="num-v">100</span></label>
         <input id="num" type="range" min="10" max="2000" step="10" value="100">
       </div>
       <div class="field">
-        <label class="check"><input id="seed-groups" type="checkbox" checked><span><code>--seed-groups</code><small>Start nodes with different sets of out-predicates are visited first.</small></span></label>
-        <label class="check"><input id="skip-known" type="checkbox" checked><span><code>--skip-known</code><small>After a match that gives a known query, the search continues from the same start node.</small></span></label>
-        <label class="check"><input id="novelty" type="checkbox" checked><span><code>--novelty 1</code><small>Predicates that are rare in the workload so far are preferred.</small></span></label>
+        <label class="check"><input id="seed-groups" type="checkbox" checked><code>--seed-groups</code></label>
+        <label class="check"><input id="skip-known" type="checkbox" checked><code>--skip-known</code></label>
+        <label class="check"><input id="novelty" type="checkbox" checked><code>--novelty 1</code></label>
       </div>
-      <div class="field">
-        <label for="buckets"><code>--card-buckets</code> (0 = off) and <code>--card-max</code></label>
-        <div style="display:flex;gap:6px"><input id="buckets" type="number" min="0" max="12" value="0">
-          <select id="card-max"><option value="100">10²</option><option value="1000">10³</option><option value="10000" selected>10⁴</option><option value="1000000">10⁶</option></select></div>
-        <div class="hint">The same number of queries in each of the ranges, which are equally wide on a logarithmic scale between 1 and <code>--card-max</code>.</div>
+      <div class="field row3">
+        <div><label for="buckets" title="--card-buckets, 0 = off">Ranges</label><input id="buckets" type="number" min="0" max="12" value="0" title="--card-buckets, 0 = off"></div>
+        <div><label for="card-max" title="--card-max">Up to</label><select id="card-max" title="--card-max"><option value="100">10²</option><option value="1000">10³</option><option value="10000" selected>10⁴</option><option value="1000000">10⁶</option></select></div>
+        <div><label for="seed" title="--seed">Seed</label><input id="seed" type="number" value="42" title="--seed"></div>
       </div>
-      <div class="field">
-        <label for="seed"><code>--seed</code></label>
-        <input id="seed" type="number" value="42">
-      </div>
+      <details class="more field"><summary>What the options do</summary>
+        <div class="legend"><p><code>--seed-groups</code>: <i>Start nodes with different sets of out-predicates are visited first.</i></p>
+          <p><code>--skip-known</code>: <i>After a match that gives a known query, the search continues from the same start node.</i></p>
+          <p><code>--novelty 1</code>: <i>Predicates that are rare in the workload so far are preferred.</i></p>
+          <p>Ranges (<code>--card-buckets</code>, 0 = off) and Up to (<code>--card-max</code>): <i>The same number of queries in each of the ranges, which are equally wide on a logarithmic scale between 1 and the upper end.</i></p></div>
+      </details>
       <button class="btn primary" id="run" style="width:100%;justify-content:center" disabled>Loading engine…</button>
     </div>
 

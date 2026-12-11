@@ -50,7 +50,15 @@ figcaption { text-align: center; font-size: 13px; color: var(--fg); margin-top: 
 .abstract { max-width: 760px; margin: 0 auto; text-align: justify; hyphens: auto; }
 
 /* demo */
-.demo { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+.demo { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: stretch; }
+#results { display: flex; flex-direction: column; }
+#results .qwrap { flex: 1 1 0; min-height: 220px; max-height: none; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.row3 label { display: block; font-size: 12px; margin-bottom: 4px; }
+details.more summary { cursor: pointer; font-size: 13px; font-weight: 600; margin: 4px 0; }
+details.more .legend p { margin: 0 0 6px; }
+.tmpl-svg { max-height: 170px; }
+.tmpl-svg svg { max-height: 170px; }
 .demo > *, .anim > *, .plots > * { min-width: 0; }
 .field { margin: 0 0 12px; }
 .field > label, .field > .label { display: block; font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 4px; }
@@ -60,8 +68,6 @@ textarea { font-family: var(--mono); font-size: 13px; resize: vertical; min-heig
 input[type=range] { accent-color: var(--accent); width: 100%; }
 input[type=checkbox] { accent-color: var(--accent); }
 .check { display: flex; gap: 8px; align-items: baseline; font-size: 14px; margin: 4px 0; }
-.check small, .hint { display: block; color: var(--fg); font-size: 12.5px; font-style: italic; }
-.hint { margin-top: 4px; }
 .presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .err { color: var(--bad); font-size: 13px; min-height: 1.2em; }
 .tmpl-svg svg { width: 100%; height: auto; display: block; }
@@ -104,6 +110,8 @@ footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 12px;
 @media (max-width: 760px) {
   .demo, .anim, .plots { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr 1fr; }
+  #results .qwrap { flex: none; max-height: 360px; }
   .abstract { text-align: left; }
 }
 table.data td code { white-space: nowrap; }
+.note:empty { display: none; }

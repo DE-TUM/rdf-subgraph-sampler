@@ -9,11 +9,11 @@ const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&l
 // ---------- graphs and names ----------
 const GRAPHS = {
   dbpedia: { file: "data/dbpedia-sample.nt.gz", native: "dbpedia-sample.nt.gz", gz: true,
-    note: "A connected sample of DBpedia100k with 6,000 entities and 220 predicates. The entities are named by their Wikidata ids. License: CC BY-SA 3.0." },
+},
   university: { file: "data/university.nt", native: "university.nt",
-    note: "A synthetic graph of departments, professors, students and courses. It has only 8 predicates and therefore few distinct queries per template. License: CC0 1.0." },
+},
   library: { file: "data/library.nt", native: "library.nt",
-    note: "A synthetic graph of members, loans, books and publishers with 14 predicates. License: CC0 1.0." },
+},
 };
 const PREFIXES = [
   ["http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdf:"],
@@ -155,7 +155,7 @@ async function ensureGraph(name) {
   const info = JSON.parse(M.loadGraph(graphText[name]));
   if (info.error) throw new Error(info.error);
   loaded = name; graphInfo = info;
-  $("graph-note").textContent = `${g.note} Parsed and indexed in ${fmt(Math.round(info.ms))} ms.`;
+  $("graph-note").textContent = "";
   return info;
 }
 
@@ -210,11 +210,9 @@ function showResults() {
     [fmt(r.attempts), `start nodes in ${fmt(r.passes)} pass${r.passes > 1 ? "es" : ""}`],
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
   const notes = [];
-  if (q.length < o.num) notes.push(`The run stopped with ${fmt(q.length)} queries because ${/exhausted/.test(r.stop) ? "a full pass over the start nodes gave no new query" : r.stop || "there were no more start nodes"}. The graph may contain no further distinct queries of this template, or the search did not find them within its limits.`);
-  if (o.cardBuckets) notes.push(`Queries per cardinality range: ${r.bucketFill.join(" · ")}. ${fmt(r.droppedFull)} queries were dropped because their range was full, and ${fmt(r.droppedOutside)} because their cardinality lies outside of 1 to ${fmt(o.cardMax)}. The largest cardinality in the workload is ${fmt(Math.max(0, ...q.map(x => x.y)))}. A range stays empty if the search finds no query for it.`);
   const over = q.filter(x => x.y < 0).length;
   if (over) notes.push(`For ${over} queries the count exceeded the counting budget (shown as –).`);
-  $("stop").textContent = notes.join(" "); $("stop").className = "note" + (q.length < o.num ? " warn" : "");
+  $("stop").textContent = notes.join(" "); $("stop").className = "note";
 
   $("hist").innerHTML = histSVG(q.map(x => x.y), o);
   $("cover").innerHTML = coverageSVG(q);
@@ -500,9 +498,10 @@ function init() {
   $("presets").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) { $("template").value = b.dataset.t; drawTemplateBox(); } });
   $("template").addEventListener("input", () => drawTemplateBox());
   $("num").addEventListener("input", () => { $("num-v").textContent = $("num").value; });
-  $("graph").addEventListener("change", () => { $("graph-note").textContent = GRAPHS[$("graph").value].note; });
-  $("graph-note").textContent = GRAPHS.dbpedia.note;
-  $("run").addEventListener("click", run);
+  // On a phone the results are below the controls: show them after a click.
+  $("run").addEventListener("click", () => run().then(() => {
+    if (matchMedia("(max-width: 760px)").matches) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
   $("a-play").addEventListener("click", () => (anim.timer ? stopPlay() : startPlay()));
   $("a-next").addEventListener("click", () => { stopPlay(); stepAnim(1); });
   $("a-prev").addEventListener("click", () => { stopPlay(); stepAnim(-1); });
