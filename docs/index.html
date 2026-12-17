@@ -162,24 +162,32 @@ cmake -S cpp -B build &amp;&amp; cmake --build build -j
     <code>--novelty 1</code>, <code>--skip-known</code>, <code>--max-known 1</code>, <code>--per-seed auto</code>
     and <code>--retire-seeds</code>, with a budget of 100 pairs per start node (<code>--attempt-budget 100</code>).
     The following table lists the further parameters of BGPgen, the symbols by which the paper refers to them,
-    and their defaults. <i>S</i> is the set of start nodes and <i>n</i> the number of requested queries.</p>
+    and their defaults. <i>S</i> is the set of start nodes and <i>n</i> the number of requested queries.
+    The last column follows from the algorithm; we did not vary the numeric parameters systematically.</p>
   <div class="card" style="overflow-x:auto;padding:6px 10px">
     <table class="data">
-      <thead><tr><th>Symbol</th><th>Option</th><th>Meaning</th><th>Default</th></tr></thead>
+      <thead><tr><th>Symbol</th><th>Option</th><th>Meaning</th><th>Default</th><th>Effect of a change</th></tr></thead>
       <tbody>
-        <tr><td><i>k</i></td><td><code>--max-candidates</code></td><td>pairs per extension step</td><td>50 (paths: no limit)</td></tr>
-        <tr><td><i>q</i><sub>min</sub></td><td><code>--min-new-per-pass</code></td><td>new queries a pass has to add for a further pass</td><td>5 (paths: 1)</td></tr>
-        <tr><td><i>r</i><sub>max</sub></td><td><code>--max-reshuffles</code></td><td>further passes after the first</td><td>30 (stars: 300)</td></tr>
-        <tr><td><i>d</i><sub>max</sub></td><td><code>--max-known-in-a-row</code></td><td>start nodes in a row without a new query before the run stops</td><td>max(500, |<i>S</i>|/10) (paths: 200)</td></tr>
-        <tr><td><i>ρ</i></td><td><code>--prune-after</code></td><td>pairs without a match before pruning starts, as a share of the number of extension steps times the number of triples</td><td>1/8</td></tr>
-        <tr><td><i>a</i><sub>max</sub></td><td><code>--max-symmetries</code></td><td>automorphisms tried for a key</td><td>720</td></tr>
-        <tr><td>–</td><td><code>--card-budget</code></td><td>steps of the counter per query</td><td>5·10<sup>7</sup></td></tr>
-        <tr><td><i>β</i></td><td><code>--novelty</code></td><td>preference for predicates that are rare in the workload</td><td>0</td></tr>
-        <tr><td><i>B</i></td><td><code>--card-buckets</code></td><td>number of cardinality ranges</td><td>off</td></tr>
-        <tr><td><i>c</i><sub>max</sub></td><td><code>--card-max</code></td><td>upper end of the last range</td><td>10<sup>6</sup></td></tr>
-        <tr><td><i>δ</i></td><td><code>--card-step</code></td><td>step of the steering exponents</td><td>0.25</td></tr>
-        <tr><td><i>γ</i><sub>max</sub></td><td><code>--card-exp-max</code></td><td>bound of the steering exponents</td><td>2</td></tr>
-        <tr><td><i>x</i><sub>max</sub></td><td><code>--max-dropped</code></td><td>counted queries dropped in a row before the run stops</td><td>max(5000, 20<i>n</i>)</td></tr>
+        <tr><td><i>k</i></td><td><code>--max-candidates</code></td><td>pairs per extension step</td><td>50 (paths: no limit)</td><td>Larger: fewer matches are missed at nodes with many edges, more time at steps that fail. Smaller: faster steps, more start nodes end without a match. 0 = no limit.</td></tr>
+        <tr><td>–</td><td><code>--attempt-budget</code></td><td>pairs drawn per start node before it is given up</td><td>no limit (paper: 100)</td><td>Larger: fewer start nodes are given up, more time at start nodes without a match. Smaller: the reverse.</td></tr>
+        <tr><td><i>q</i><sub>min</sub></td><td><code>--min-new-per-pass</code></td><td>new queries a pass has to add for a further pass</td><td>5 (paths: 1)</td><td>Larger: the run stops earlier once passes add little. Smaller: more passes, and more queries for templates that have few. 0 = never stops for this reason.</td></tr>
+        <tr><td><i>r</i><sub>max</sub></td><td><code>--max-reshuffles</code></td><td>further passes after the first</td><td>30 (stars: 300)</td><td>Larger: more passes and a longer run when queries are scarce. Smaller: earlier stop, possibly with fewer queries than requested.</td></tr>
+        <tr><td><i>d</i><sub>max</sub></td><td><code>--max-known-in-a-row</code></td><td>start nodes in a row without a new query before the run stops</td><td>max(500, |<i>S</i>|/10) (paths: 200)</td><td>Larger: the run goes on longer when most start nodes give known queries. Smaller: earlier stop, possibly with fewer queries than requested.</td></tr>
+        <tr><td><i>θ</i></td><td><code>--prune-after</code></td><td>pairs without a match before pruning starts, as a share of the number of extension steps times the number of triples</td><td>1/8</td><td>Larger: pruning starts later, so runs with few failed attempts never pay for the weights. Smaller: pruning starts earlier. <code>--prune</code> starts it at once, <code>--no-auto-prune</code> never.</td></tr>
+        <tr><td><i>a</i><sub>max</sub></td><td><code>--max-symmetries</code></td><td>automorphisms tried for a key</td><td>720</td><td>Larger: templates with more automorphisms keep the key from automorphisms, and each key compares more sequences. Smaller: such templates use the general canonical form.</td></tr>
+        <tr><td>–</td><td><code>--card-budget</code></td><td>steps of the counter per query</td><td>5·10<sup>7</sup></td><td>Larger: fewer queries with unknown cardinality, longer counting. Smaller: the reverse.</td></tr>
+        <tr><td><i>β</i></td><td><code>--novelty</code></td><td>preference for predicates that are rare in the workload</td><td>0</td><td>Larger: stronger preference for predicates the workload has rarely at this triple pattern, which raises the predicate coverage. 0 = no preference.</td></tr>
+        <tr><td>–</td><td><code>--seed-groups</code></td><td>start nodes ordered so that one node of every set of outgoing predicates comes first</td><td>off</td><td>On: predicates of rare combinations enter the workload early, which raises the predicate coverage. Off: uniformly random order.</td></tr>
+        <tr><td>–</td><td><code>--pred-first</code></td><td>an extension step first chooses a predicate, then a pair under it</td><td>off (on with <code>--novelty</code> and <code>--card-buckets</code>)</td><td>On: every predicate of a node can be weighted. Off: a predicate is chosen in proportion to its number of edges at the node.</td></tr>
+        <tr><td>–</td><td><code>--skip-known</code></td><td>the search at a start node continues after a match that gives a known query</td><td>off</td><td>On: more new queries per start node, more pairs drawn per start node. Off: a start node ends with its first match.</td></tr>
+        <tr><td>–</td><td><code>--max-known</code></td><td>known queries after which a start node is given up, with <code>--skip-known</code></td><td>no limit (paper: 1)</td><td>Larger: more new queries from start nodes whose first matches are known, more time at start nodes that have none.</td></tr>
+        <tr><td>–</td><td><code>--per-seed</code></td><td>new queries per visit of a start node, with <code>--skip-known</code></td><td>1 (paper: auto, 1 in the first pass and twice as many in each further pass)</td><td>Larger: fewer passes are needed, and more queries share a start node.</td></tr>
+        <tr><td>–</td><td><code>--retire-seeds</code></td><td>start nodes that gave no new query in a pass are left out of later passes</td><td>off</td><td>On: later passes are shorter. Queries that such a start node would give in a later pass are not found from it.</td></tr>
+        <tr><td><i>B</i></td><td><code>--card-buckets</code></td><td>number of cardinality ranges</td><td>off</td><td>Larger: narrower ranges with fewer queries each. Off: the cardinality distribution is not controlled and queries are counted after the search.</td></tr>
+        <tr><td><i>c</i><sub>max</sub></td><td><code>--card-max</code></td><td>upper end of the last range</td><td>10<sup>6</sup></td><td>Larger: the ranges reach higher cardinalities. Ranges for which the graph has no queries stay empty.</td></tr>
+        <tr><td><i>δ</i></td><td><code>--card-step</code></td><td>step of the steering exponents</td><td>0.25</td><td>Larger: the exponents adapt after fewer queries, in coarser steps. Smaller: finer and slower.</td></tr>
+        <tr><td><i>γ</i><sub>max</sub></td><td><code>--card-exp-max</code></td><td>bound of the steering exponents</td><td>2</td><td>Larger: a stronger preference for frequent or rare predicates is possible. Smaller: weaker steering.</td></tr>
+        <tr><td><i>x</i><sub>max</sub></td><td><code>--max-dropped</code></td><td>counted queries dropped in a row before the run stops</td><td>max(5000, 20<i>n</i>)</td><td>Larger: the run tries longer to fill the last ranges. Smaller: earlier stop with ranges left unfilled.</td></tr>
       </tbody>
     </table>
   </div>
